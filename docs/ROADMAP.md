@@ -26,8 +26,6 @@ on every device and close old tabs.
 | Check | How | What should happen |
 | --- | --- | --- |
 | Signing in with Google | Press the button on chessremind.com, also from the installed app on iPhone | Back in the app, with your address in Settings → Accounts |
-| Signing in with Apple | Once its keys are in Cloudflare (`ARCHITECTURE.md`): press the button on an iPhone, in Safari and from the installed app, and on a computer | Back in the app, with your address in Settings → Accounts |
-| Connecting Apple to a Google account | Settings → Accounts → Connect Apple; then sign out and in with Apple | The same repertoires |
 | Sync between devices | Change something on one device and delete a line on another | Both end up the same |
 | Connecting to Lichess | Press the button and accept on Lichess's page | Probabilities appear |
 | Updating from a Lichess study | Import one of your own, change it on Lichess, then Repertoire → Manage → Update from Lichess | It shows the changes, and progress is kept |
@@ -45,6 +43,11 @@ before running `npm run check` and the browser tests on it.
 
 - Fit all of FSRS's parameters to the user, instead of one correction (`adapt.ts`). The review
   log has what it takes since December 2026, but it needs 1,000 reviews or more.
+- Sign in with Apple: parked by the owner in December 2026, because it needs a developer
+  account at 99 dollars a year. It's built and tested against a stand-in, and the button stays
+  hidden until Apple's keys are in Cloudflare (`ARCHITECTURE.md`). Before adding them, mention
+  Apple again in `public/privacy.html` and the Help page (commit 9faa135 has the texts), and
+  then check signing in and connecting it to a Google account on an iPhone.
 
 **Decided against** (don't propose again without a new reason)
 

@@ -557,8 +557,8 @@ test.describe("without an account", () => {
   test("the example can be practised, but nothing can be added or is saved", async ({ page, server }) => {
     await page.addInitScript(seenTour);
     await page.goto("./#practice");
-    await expect(page.getByRole("button", { name: "Review all due (9)" })).toBeVisible();
-    await page.getByRole("button", { name: "Practice lines (4)" }).click();
+    await expect(page.getByRole("button", { name: "Review all due (5)" })).toBeVisible();
+    await page.getByRole("button", { name: "Practice lines (3)" }).click();
     await expect(page.locator(".line-context")).toHaveText("e4");
     await play(page, "c7", "c6");
     await expect(page.locator(".line-context")).toContainText("c6");

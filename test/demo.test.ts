@@ -15,12 +15,12 @@ afterEach(() => setDemo(false));
 it("the example repertoires can be read in every language", async () => {
   for (const lang of LANG_IDS) {
     const [italian, caro] = demoStudies(await loadT(lang));
-    expect([italian.orientation, italian.lines.length]).toEqual(["white", 5]);
-    expect([caro.orientation, caro.lines.length]).toEqual(["black", 4]);
+    expect([italian.orientation, italian.lines.length]).toEqual(["white", 2]);
+    expect([caro.orientation, caro.lines.length]).toEqual(["black", 3]);
     const lines = [...italian.lines, ...caro.lines];
-    expect(new Set(lines.map((l) => l.id)).size).toBe(9);
+    expect(new Set(lines.map((l) => l.id)).size).toBe(5);
     const notes = new Set(lines.flatMap((l) => l.moves.flatMap((m) => m.comment ?? [])));
-    expect(notes.size).toBe(5);
+    expect(notes.size).toBe(12);
   }
 });
 
