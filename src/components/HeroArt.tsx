@@ -1,69 +1,99 @@
-// Two pieces on a corner of a board, for the panel that opens the home screen. Drawn here
-// so that it's there offline and in both themes. Decorative.
+// A corner of an enamelled board, for the panel that opens the home screen. Drawn here so
+// that it's there offline and in both themes. Decorative.
 
+const N = 4; // squares a side
 const W = 23; // half a square, across and down
-const H = 12.5;
-const TOP = 62;
+const H = 13;
+const TOP = 14;
+const EDGE = 13; // how thick the board is
+const RIM = 5;
 
-const squares = Array.from({ length: 16 }, (_, i) => {
-  const [r, c] = [Math.floor(i / 4), i % 4];
-  const [x, y] = [100 + (c - r) * W, TOP + (c + r) * H];
-  return { dark: (r + c) % 2 === 1, d: `M${x} ${y}l${W} ${H}l${-W} ${H}l${-W} ${-H}z` };
+const LEFT = 100 - N * W - RIM * 1.77;
+const RIGHT = 200 - LEFT;
+const MID = TOP + N * H;
+const BOTTOM = TOP + 2 * N * H + RIM;
+const surface = `M100 ${TOP - RIM}L${RIGHT} ${MID}L100 ${BOTTOM}L${LEFT} ${MID}z`;
+
+const squares = Array.from({ length: N * N }, (_, i) => {
+  const [r, c] = [Math.floor(i / N), i % N];
+  // Each square is a drop of enamel, a little apart from the next.
+  const [x, y] = [100 + (c - r) * W, TOP + (c + r) * H + 0.6];
+  const [w, h] = [W - 1, H - 0.6];
+  return {
+    dark: (r + c) % 2 === 1,
+    d: `M${x} ${y}l${w} ${h}l${-w} ${h}l${-w} ${-h}z`,
+    shine: `M${x - w + 3} ${y + h - 0.3}L${x} ${y + 1.6}L${x + w - 3} ${y + h - 0.3}`,
+  };
 });
-
-function Base({ fill, top }: { fill: string; top: string }) {
-  return (
-    <>
-      <ellipse cx="7" cy="1" rx="23" ry="7" fill="#2a2150" opacity="0.18" />
-      <path d="M-17-9v6a17 6.5 0 0 0 34 0v-6z" fill={fill} />
-      <ellipse cy="-9" rx="17" ry="6.5" fill={top} />
-    </>
-  );
-}
 
 export function HeroArt() {
   return (
-    <svg className="hero-art" viewBox="0 0 200 176" aria-hidden="true">
+    <svg className="hero-art" viewBox="0 0 200 150" aria-hidden="true">
       <defs>
-        <linearGradient id="ha-pearl">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.45" stopColor="#f3f0ff" />
-          <stop offset="1" stopColor="#b9b2e0" />
+        <linearGradient id="ha-black" x1="0" y1="0" x2="0.7" y2="1">
+          <stop offset="0" stopColor="#6a6e80" />
+          <stop offset="0.35" stopColor="#23252f" />
+          <stop offset="1" stopColor="#07080c" />
         </linearGradient>
-        <radialGradient id="ha-pearl-ball" cx="0.35" cy="0.3" r="0.8">
+        <linearGradient id="ha-white" x1="0" y1="0" x2="0.7" y2="1">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.5" stopColor="#f1edff" />
-          <stop offset="1" stopColor="#aea6dc" />
+          <stop offset="0.6" stopColor="#f3f4f9" />
+          <stop offset="1" stopColor="#cfd3e0" />
+        </linearGradient>
+        <linearGradient id="ha-left">
+          <stop offset="0" stopColor="#4a4d5c" />
+          <stop offset="0.3" stopColor="#1a1b23" />
+          <stop offset="0.62" stopColor="#7d8194" />
+          <stop offset="0.74" stopColor="#1d1e27" />
+          <stop offset="1" stopColor="#0b0c11" />
+        </linearGradient>
+        <linearGradient id="ha-right">
+          <stop offset="0" stopColor="#0b0c11" />
+          <stop offset="0.6" stopColor="#20222b" />
+          <stop offset="1" stopColor="#4a4d5c" />
+        </linearGradient>
+        <linearGradient id="ha-gloss" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="140" y2="110">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.04" />
+        </linearGradient>
+        <radialGradient id="ha-shadow">
+          <stop offset="0" stopColor="#0c0d18" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#0c0d18" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="ha-plum">
-          <stop offset="0" stopColor="#c3a2ff" />
-          <stop offset="0.4" stopColor="#8a63ee" />
-          <stop offset="1" stopColor="#4a2fae" />
-        </linearGradient>
-        <linearGradient id="ha-square" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#a99bf0" />
-          <stop offset="1" stopColor="#f0a5cb" />
-        </linearGradient>
+        <radialGradient id="ha-glint">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.25" stopColor="#fff" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="ha-top">
+          <path d={surface} />
+        </clipPath>
       </defs>
-      <path d={`M8 ${TOP + 4 * H}v9l92 ${4 * H}l92 ${-4 * H}v-9l-92 ${4 * H}z`} fill="#8478c8" />
+      <ellipse cx="100" cy="108" rx="98" ry="40" fill="url(#ha-shadow)" />
+      <path d={`M${LEFT} ${MID}v${EDGE}L100 ${BOTTOM + EDGE}V${BOTTOM}z`} fill="url(#ha-left)" />
+      <path d={`M${RIGHT} ${MID}v${EDGE}L100 ${BOTTOM + EDGE}V${BOTTOM}z`} fill="url(#ha-right)" />
+      <path d={surface} fill="#15161d" />
       {squares.map((s) => (
-        <path key={s.d} d={s.d} fill={s.dark ? "url(#ha-square)" : "#fbf9ff"} />
+        <g key={s.d}>
+          <path d={s.d} fill={s.dark ? "url(#ha-black)" : "url(#ha-white)"} strokeLinejoin="round" />
+          <path d={s.shine} fill="none" stroke="#fff" strokeWidth="0.9" opacity={s.dark ? 0.55 : 1} />
+        </g>
       ))}
-      <g transform="translate(100 104)">
-        <Base fill="url(#ha-plum)" top="#a883fa" />
-        <path d="M-13-10C-7-20-6-34-5.5-50h11C6-34 7-20 13-10a13 4.5 0 0 1-26 0z" fill="url(#ha-plum)" />
-        <ellipse cy="-50" rx="11" ry="4" fill="url(#ha-plum)" />
-        <ellipse cy="-54" rx="8.5" ry="3" fill="#b294fb" />
-        <path d="M0-86C14-73 13-61 6.5-54a6.5 2.2 0 0 1-13 0C-13-61-14-73 0-86z" fill="url(#ha-plum)" />
-        <path d="M3-76 8-66" stroke="#3b2394" strokeWidth="2.6" strokeLinecap="round" />
-        <circle cy="-88" r="4" fill="#b294fb" />
+      {/* A window reflected across the whole surface. */}
+      <g clipPath="url(#ha-top)" fill="url(#ha-gloss)">
+        <path d="M58 0h44L70 150H26z" />
+        <path d="M112 0h12L92 150H80z" />
       </g>
-      <g transform="translate(146 129)">
-        <Base fill="url(#ha-pearl)" top="#ffffff" />
-        <path d="M-13-10C-7-17-6-25-5.5-33h11C6-25 7-17 13-10a13 4.5 0 0 1-26 0z" fill="url(#ha-pearl)" />
-        <ellipse cy="-33" rx="10.5" ry="3.8" fill="url(#ha-pearl)" />
-        <circle cy="-44" r="11.5" fill="url(#ha-pearl-ball)" />
-      </g>
+      <path
+        d={`M${LEFT} ${MID}L100 ${BOTTOM}L${RIGHT} ${MID}`}
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+        opacity="0.75"
+      />
+      <ellipse cx="62" cy="43" rx="13" ry="7" fill="url(#ha-glint)" transform="rotate(-29 62 43)" />
+      <circle cx="100" cy={BOTTOM} r="6" fill="url(#ha-glint)" />
     </svg>
   );
 }

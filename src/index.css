@@ -815,7 +815,7 @@ details summary {
   gap: 10px;
   min-width: 0;
 }
-/* What to do today, with two pieces on a corner of a board. */
+/* What to do today, with a corner of an enamelled board. */
 .dash-grid > .hero {
   position: relative;
   gap: 12px;
@@ -827,9 +827,9 @@ details summary {
 }
 .hero-art {
   position: absolute;
-  top: 2px;
-  right: 6px;
-  width: 168px;
+  top: 12px;
+  right: 8px;
+  width: 164px;
 }
 .hero > :not(.hero-art) {
   position: relative;
