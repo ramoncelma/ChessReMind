@@ -61,8 +61,10 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
   from another chapter or repertoire is a miss, or can be tried again if P7 accepts it as
   equal. Hidden, such a move isn't a miss: the app says that it's good, which line it's from
   and which one is being played, and the user tries again.
-- P16. A line never practised is first shown move by move, with its notes, and then asked. Only
-  from the first move that isn't known from other lines. It can be skipped or turned off.
+- P16. A line never practised is first read move by move, whole and with its notes, and then
+  asked, even if its moves are known from other lines (owner decision). It can be skipped or
+  turned off. A line practised before is asked at once, and can be read again before its first
+  move; Hard is then suggested instead of Good, because it was just read.
 - P17. Notes aren't shown after a right move, because they often give the next one away. They're
   all there at the end of the line.
 - P18. Looking at a line in Read after a miss doesn't end the session.

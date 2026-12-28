@@ -18,7 +18,7 @@ storage  persistentCache  validate  backup  cloud ──> worker/ (sign-in, D1)
 | --- | --- | --- |
 | Shell | `App.tsx`, `route.ts` | The screen is in the URL hash, e.g. `#read/<study>/<chapter>/<line>`. `go` opens a screen, `swap` changes it without a history step, `up` is the app's own Back. Pages load on demand. |
 | Repertoires | `pgnTree.ts`, `pgn.ts`, `chapterEdit.ts`, `addToRepertoire.ts`, `useStudies.ts`, `studyStore.ts` | PGN → tree → lines. `useStudies` owns every change. `replaceTree` rewrites a chapter and keeps the progress of the lines that remain. |
-| Practice | `pages/LineDrill.tsx`, `learn.ts` | `learn.ts` says from which move a new line has to be shown. `App.tsx` keeps the session mounted, hidden, while the user looks at a line in Read. |
+| Practice | `pages/LineDrill.tsx` | A line is read first if `isNew`. `App.tsx` keeps the session mounted, hidden, while the user looks at a line in Read. |
 | Move notation | `notation.ts` | Everything stored is in English. `inEnglish` translates a PGN when it comes in; `useSan` writes moves as the user wants. Use it wherever a move is shown. |
 | Building on a board | `pages/ManualBuilder.tsx`, `draft.ts` | The draft is cleared when it's saved and when signing out. |
 | Scheduling | `srs.ts`, `adapt.ts`, `clock.ts`, `stats.ts` | Fixed levels or FSRS. `clock.ts` freezes time during vacations. |

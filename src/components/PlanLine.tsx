@@ -29,18 +29,20 @@ export function PlanLine({ studies }: { studies: Study[] }) {
   }
   if (left < MANY || inDemo()) return null;
   return (
-    <p className="plan-line small">
-      <span>{t("plan.offer")} </span>
-      {[5, 10, 20].map((n) => (
-        <button
-          key={n}
-          className="link small inline"
-          onClick={() => updateSettings({ dailyLines: n })}
-        >
-          {t("plan.perDay", { n })}
-        </button>
-      ))}
-    </p>
+    <div className="plan-offer small">
+      <span>{t("plan.offer")}</span>
+      <div className="plan-choices">
+        {[5, 10, 20].map((n) => (
+          <button
+            key={n}
+            className="small"
+            onClick={() => updateSettings({ dailyLines: n })}
+          >
+            {t("plan.perDay", { n })}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -1,6 +1,5 @@
 import { expect, it } from "vitest";
 import { forSide } from "../src/chapterEdit";
-import { firstUnknown } from "../src/learn";
 import { mergeStudies } from "../src/merge";
 import { inEnglish, writeSan } from "../src/notation";
 import { parsePgn, PgnError } from "../src/pgnTree";
@@ -13,16 +12,6 @@ const practised = (s: ReturnType<typeof makeStudy>, i: number) => ({
   lines: s.lines.map((l, j) =>
     j === i ? { ...l, attempts: 1, sched: grade(l.sched, "good") } : l,
   ),
-});
-
-it("shows a new line from the first of our moves that isn't known yet", () => {
-  const study = makeStudy("1. e4 e5 (1... c5 2. Nf3) 2. Nf3 Nc6 3. Bb5");
-  const [long, short] = [study.lines.find((l) => l.moves.length === 5)!, study.lines.find((l) => l.moves.length === 3)!];
-  expect(firstUnknown(long, [study], study)).toBe(0);
-  const after = practised(study, study.lines.indexOf(short));
-  expect(firstUnknown(long, [after], after)).toBe(2); // 2. Nf3 was against 1... c5
-  const other = { ...practised(study, study.lines.indexOf(long)), id: "other" };
-  expect(firstUnknown({ ...long, id: "x" }, [study, other], study)).toBe(null);
 });
 
 it("reads a PGN with the pieces in another language, and leaves notes alone", () => {

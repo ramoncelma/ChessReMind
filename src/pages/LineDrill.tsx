@@ -7,7 +7,6 @@ import { SignInButtons } from "../components/SignIn";
 import { inDemo } from "../demo";
 import { moveLoss } from "../engineCache";
 import { formatUntil, useSan, useT } from "../i18n";
-import { firstUnknown } from "../learn";
 import { lichessAnalysisUrl } from "../lichess";
 import { getSettings, updateSettings, useSettings } from "../settings";
 import { grade, isDue, isNew, memoryOf, RESPONSE_TIMEOUT_MS, type Grade } from "../srs";
@@ -195,15 +194,14 @@ function OneLine({
   // The line being played. It changes if the user transposes into, or prefers,
   // another line of the chapter.
   const [line, setLine] = useState(item.line);
-  // A line never seen is shown first, from the first move that is new, and then asked.
-  const [lesson, setLesson] = useState(() =>
-    graded && study && getSettings().teachNewLines && isNew(item.line.sched)
-      ? firstUnknown(item.line, studies, study)
-      : null,
+  // A line never practised is read first, whole, and then asked. The others are asked at
+  // once, and can be read again before starting.
+  const [learning, setLearning] = useState(
+    graded && getSettings().teachNewLines && isNew(item.line.sched),
   );
-  const learning = lesson !== null;
+  const [reread, setReread] = useState(false);
   const [taught, setTaught] = useState(false);
-  const [ply, setPly] = useState(() => lesson ?? from(item.line, 0, side));
+  const [ply, setPly] = useState(() => from(item.line, 0, side));
   const [phase, setPhase] = useState<Phase>({ kind: "awaiting" });
   const [misses, setMisses] = useState<Miss[]>([]);
   // The last move that wasn't the line's.
@@ -239,6 +237,7 @@ function OneLine({
 
   const move = line.moves[ply];
   const awaiting = phase.kind === "awaiting";
+  const first = from(line, 0, side);
 
   useEffect(() => {
     if (!awaiting) return;
@@ -264,10 +263,15 @@ function OneLine({
   // The line has been shown, or the user already knows it: now from memory.
   function ask() {
     clearTimeout(timer.current);
-    setLesson(null);
+    setLearning(false);
     setTaught(true);
-    setPly(from(line, 0, side));
+    setPly(first);
     setPhase({ kind: "awaiting" });
+  }
+
+  function read() {
+    setLearning(true);
+    setReread(true);
   }
 
   function accept(l: Line, at: number) {
@@ -344,9 +348,11 @@ function OneLine({
 
   // Slips beyond the depth the user wants memorised don't count.
   const counted = misses.filter((m) => m.ply < getSettings().maxMemorizationDepth);
-  const suggested: Grade = counted.length > 0 ? "again" : "good";
-
   const live = study?.lines.find((l) => l.id === line.id) ?? line;
+  // Playing it right after reading it says less about what was remembered.
+  const justRead = reread && isDue(live.sched) && !isNew(live.sched);
+  const suggested: Grade = counted.length > 0 ? "again" : justRead ? "hard" : "good";
+
   // Extra practice of a line that isn't due yet: a good run leaves its date
   // alone, anything else is graded as usual.
   const after = (g: Grade) =>
@@ -395,7 +401,8 @@ function OneLine({
         const g = e.key === "Enter" ? suggested : GRADES[Number(e.key) - 1];
         if (g) finish(g);
       } else if (learning) {
-        if (awaiting && e.key === "Enter") accept(line, ply);
+        if (awaiting && (e.key === "Enter" || e.key === "ArrowRight")) accept(line, ply);
+        else if (awaiting && e.key === "ArrowLeft" && ply > first) setPly(ply - 2);
       } else if (phase.kind === "wrong" && e.key === "Enter") continueAfterMiss();
       else if (awaiting && e.key.toLowerCase() === "h") hint();
     };
@@ -448,8 +455,10 @@ function OneLine({
           {!showTitle && t("drill.showTitle")}
         </button>
       </div>
-      {learning && <p className="retry-banner new">{t("drill.newLine")}</p>}
-      {taught && awaiting && !replaying && ply === from(line, 0, side) && (
+      {learning && (
+        <p className="retry-banner new">{t(reread ? "drill.reading" : "drill.newLine")}</p>
+      )}
+      {taught && awaiting && !replaying && ply === first && (
         <p className="retry-banner new">{t("drill.fromMemory")}</p>
       )}
       {other?.ply === ply && awaiting && (
@@ -495,7 +504,14 @@ function OneLine({
               </p>
             ))}
             <div className="row wrong-actions">
-              <button onClick={ask}>{t("drill.knowIt")}</button>
+              <button onClick={ask}>{t("drill.skipReading")}</button>
+              <button
+                aria-label={t("read.prev")}
+                disabled={!awaiting || ply === first}
+                onClick={() => setPly(ply - 2)}
+              >
+                <Icon name="back" size={20} />
+              </button>
               <button className="primary" disabled={!awaiting} onClick={() => accept(line, ply)}>
                 {t("common.next")}
               </button>
@@ -518,6 +534,9 @@ function OneLine({
             >
               {t("drill.hint")}
             </button>
+            {awaiting && !replaying && !taught && ply === first && (
+              <button onClick={read}>{t("drill.readFirst")}</button>
+            )}
             {graded && misses.length === 0 && (
               <p className="muted small rule">{t("drill.rule")}</p>
             )}
@@ -614,6 +633,9 @@ function OneLine({
               <p className="muted small center-text">{t("drill.lateOnly")}</p>
             )}
             {graded && <p className="muted small center-text">{t("drill.howWasIt")}</p>}
+            {graded && suggested === "hard" && (
+              <p className="muted small center-text">{t("drill.justRead")}</p>
+            )}
             {graded ? (
               <div className="grade-row">
                 {GRADES.map((g, i) => (

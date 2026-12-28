@@ -44,10 +44,10 @@ test("practise: a miss comes back at the end and the schedule is saved", async (
 
 test("a new line is shown first, and then asked from memory", async ({ page }) => {
   await page.goto("./#settings/practice");
-  await page.getByRole("switch", { name: /Show new lines first/ }).check();
+  await page.getByRole("switch", { name: /Read new lines first/ }).check();
   await importPgn(page, "1. e4 {King's pawn} e5 (1... c5 2. Nf3) 2. Nf3 {Attacks e5}", "Lesson");
   await page.getByRole("button", { name: "Learn new lines (2)" }).click();
-  await expect(page.getByText("New line: see it first")).toBeVisible();
+  await expect(page.getByText("New line: read it first")).toBeVisible();
   await expect(page.getByText("King's pawn")).toBeVisible();
   await play(page, "d2", "d4"); // not the one it shows: nothing happens
   await expect(page.getByText("Play e4")).toBeVisible();
@@ -61,10 +61,61 @@ test("a new line is shown first, and then asked from memory", async ({ page }) =
   await expect(page.getByText("clean!")).toBeVisible();
   await expect(page.locator(".grade.again small")).toHaveText(/^8/);
   await page.getByRole("button", { name: /^Good/ }).click();
-  // 1. e4 is known by now: only what follows is shown.
+  // Its moves are known from the other line, but this one hasn't been read yet.
+  await expect(page.getByText("Play e4")).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByText("Play Nf3")).toBeVisible();
-  await page.getByRole("button", { name: "I already know it" }).click();
+  await page.getByRole("button", { name: "Previous move" }).click();
+  await expect(page.getByText("Play e4")).toBeVisible();
+  await page.getByRole("button", { name: "Skip reading" }).click();
   await expect(page.locator(".line-context")).toHaveText("Starting position");
+});
+
+test("a line practised before is asked at once, and can be read again", async ({ page }) => {
+  await page.goto("./#settings/practice");
+  await page.getByRole("switch", { name: /Read new lines first/ }).check();
+  await importPgn(page, "1. e4 {King's pawn}", "Again");
+  await page.getByRole("button", { name: "Learn new lines (1)" }).click();
+  await page.getByRole("button", { name: "Skip reading" }).click();
+  await play(page, "e2", "e4");
+  await page.getByRole("button", { name: /^Good/ }).click();
+  await page.clock.install({ time: Date.now() + 3 * 86_400_000 });
+  await page.goto("./#practice");
+  await page.reload();
+  await page.getByRole("button", { name: "Review all due (1)" }).click();
+  await expect(page.locator(".turn-pill")).toBeVisible();
+  await expect(page.getByText("King's pawn")).toHaveCount(0);
+  await page.getByRole("button", { name: "Read it first" }).click();
+  await expect(page.getByText("King's pawn")).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.clock.runFor(2000);
+  await play(page, "e2", "e4");
+  await page.clock.runFor(2000);
+  await expect(page.locator(".grade.suggested")).toContainText("Hard");
+});
+
+test("a lot due: three separate buttons share it out", async ({ page }) => {
+  const replies = "a5 b5 c5 d5 e5 f5 g5 h5 a6 b6 c6 d6 e6 f6 g6 h6 Na6 Nc6 Nf6 Nh6".split(" ");
+  const pgn = (move: string) =>
+    `1. ${move} ${replies[0]} ` + replies.slice(1).map((r) => `(1... ${r})`).join(" ");
+  await importPgn(page, `[Event "A"]\n\n${pgn("e4")} *\n\n[Event "B"]\n\n${pgn("d4")} *`, "Many");
+  const choices = page.locator(".plan-choices").first().getByRole("button");
+  await expect(choices).toHaveText(["5 lines a day", "10 lines a day", "20 lines a day"]);
+  await choices.nth(1).click();
+  await expect(page.getByRole("button", { name: "Practise today's packet (10)" })).toBeVisible();
+});
+
+test("the board makes good use of a tablet's screen", async ({ page }) => {
+  await importPgn(page, "1. e4 e5", "Tablet");
+  await page.getByRole("button", { name: "Learn new lines (1)" }).click();
+  for (const [width, height, least] of [[820, 1180, 740], [1180, 820, 700], [844, 390, 300]]) {
+    await page.setViewportSize({ width, height });
+    const board = (await page.locator(".board-wrap").boundingBox())!;
+    expect(board.width).toBeGreaterThan(least);
+    expect(Math.abs(board.width - board.height)).toBeLessThan(2);
+    expect(board.y + board.height).toBeLessThanOrEqual(height);
+    await expect(page.getByRole("button", { name: "Hint" })).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("another line's move: a miss if its name is shown, a notice if it's hidden", async ({ page }) => {
@@ -665,7 +716,7 @@ test.describe("without an account", () => {
   test("the guide lets people start with a line instead", async ({ page }) => {
     await page.goto("./");
     await page.getByRole("dialog").getByRole("button", { name: "Learn a line now" }).click();
-    await expect(page.getByText("New line: see it first")).toBeVisible();
+    await expect(page.getByText("New line: read it first")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.goto("./#games");
     await expect(page.getByText("It uses your real games, so it needs an account.")).toBeVisible();
@@ -678,7 +729,7 @@ test.describe("without an account", () => {
     await page.goto("./#practice");
     await expect(page.getByRole("button", { name: "Learn new lines (5)" })).toBeVisible();
     await page.getByRole("button", { name: "Practice lines (3)" }).click();
-    await page.getByRole("button", { name: "I already know it" }).click();
+    await page.getByRole("button", { name: "Skip reading" }).click();
     await expect(page.locator(".line-context")).toHaveText("e4");
     await play(page, "c7", "c6");
     await expect(page.locator(".line-context")).toContainText("c6");

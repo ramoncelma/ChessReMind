@@ -166,6 +166,9 @@ main {
   max-width: 660px;
   margin: 0 auto;
 }
+.page:where(:has(.board-wrap):not(:has(.preview))) {
+  max-width: 780px;
+}
 .page > section,
 .stack {
   display: flex;
@@ -1433,7 +1436,7 @@ button.line-open:hover .line-unique {
 
 .board-wrap {
   width: 100%;
-  max-width: min(560px, calc(100dvh - 250px));
+  max-width: min(740px, calc(100dvh - 250px));
   min-width: min(100%, 280px);
   margin: 0 auto;
 }
@@ -1591,10 +1594,34 @@ button.no {
 button.yes { color: var(--good); border-color: var(--good); }
 button.no { color: var(--bad); border-color: var(--bad); }
 
-/* On a computer, leave room under the board for what there is to read and press. */
-@media (min-width: 720px) {
+/* Tablets and computers. Upright, the board takes the width, less what there is to read and
+   press under it. Lying down, that goes beside it, and the board takes the height. */
+@media (min-width: 700px) {
+  .drill {
+    max-width: 900px;
+  }
   .drill .board-wrap {
-    max-width: clamp(320px, calc(100dvh - 380px), 560px);
+    max-width: clamp(320px, calc(100dvh - 380px), 860px);
+  }
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  .drill:has(> .board-wrap) {
+    display: grid;
+    grid-template-columns: min(calc(100dvh - 80px), calc(100% - 368px)) minmax(0, 1fr);
+    grid-template-rows: repeat(12, auto) 1fr;
+    gap: 0 28px;
+    max-width: 1160px;
+  }
+  .drill:has(> .board-wrap) > * {
+    grid-column: 2;
+    margin-bottom: 14px;
+  }
+  .drill > .board-wrap {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start; /* stretched, its squares wouldn't be square */
+    max-width: none;
+    margin: 0;
   }
 }
 .session[hidden] {
@@ -1923,7 +1950,7 @@ button.no { color: var(--bad); border-color: var(--bad); }
   }
   .read-board,
   .explorer-board {
-    flex: 0 0 460px;
+    flex: 0 0 max(460px, min(58%, calc(100dvh - 200px)));
   }
   .explorer-board {
     position: sticky;
@@ -2067,6 +2094,16 @@ button.no { color: var(--bad); border-color: var(--bad); }
 
 .plan-line {
   margin: 0;
+}
+.plan-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.plan-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .key-mark {
