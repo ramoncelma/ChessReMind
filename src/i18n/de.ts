@@ -152,7 +152,7 @@ export default {
     "Errate den Zug: Finde den Zug deines Repertoires in einer Stellung aus einer zufälligen Linie.\nIst das richtig?: Entscheide, ob ein Zug zu deinem Repertoire gehört. Die falschen sind um mindestens das Dreifache der Engine-Toleranz schlechter als deiner.\nPatzerjäger: Bestrafe Züge, die deine echten Gegner einen Bauern oder mehr gekostet haben. Betrachtet werden die ersten 20 Züge jeder Partie.\nKeines davon ändert deinen Plan.",
   "about.realGames.h": "Echte Partien",
   "about.realGames.body":
-    "ChessReMind lädt deine Partien von Lichess und Chess.com, oder du fügst sie von Hand hinzu, und vergleicht sie mit deinen Repertoires. Verlässt du dein Repertoire ab Zug 3, ist das eine Abweichung; vorher gilt es als andere Eröffnung. Verglichen werden nur die Partietypen, die beim Repertoire gewählt sind.\n„Fehler korrigieren“ führt dich zu diesen Stellungen zurück, ohne zu verraten, was du gespielt hast.",
+    "ChessReMind lädt deine Partien von Lichess und Chess.com, oder du fügst sie von Hand hinzu, und vergleicht sie mit deinen Repertoires. Verlässt du dein Repertoire ab Zug 3, ist das eine Abweichung; vorher gilt es als andere Eröffnung. Verglichen werden nur die Partietypen, die beim Repertoire gewählt sind.\n„Fehler korrigieren“ führt dich zu diesen Stellungen zurück. Was du gespielt hast, erfährst du erst nach deiner Antwort.\n„Auf dem Brett ansehen“ zeigt die Stellung, in der du das Repertoire verlassen hast: deinen Zug in Rot und den des Repertoires in Grün. Von dort kannst du die ganze Linie öffnen. Ergebnis und Wertung des Gegners erscheinen, wenn du die Partien neu lädst.",
   "about.weights.h": "Häufigkeit und Abdeckung",
   "about.weights.body":
     "Die Wahrscheinlichkeit einer Linie gibt an, wie oft deine Gegner alle ihre Züge spielen würden, wenn du deine spielst. Sie ist das Produkt der Häufigkeiten ihrer Züge, nach Meisterpartien (GM) oder nach Lichess-Spielern mit deinen Filtern.\nJedes Repertoire und jedes Kapitel zeigt, welcher Anteil aller deiner Partien mit dieser Farbe dazugehört, ob sie einer Linie bis zum Ende folgen oder nicht. So lassen sie sich vergleichen. Jede Partie zählt einmal: Wiederholen mehrere dieselben Züge, gehört sie zu dem mit den meisten Linien an dieser Stelle. Die Repertoires einer Farbe ergeben 100 %, wenn du auf jeden ersten Zug des Gegners eine Antwort hast.\nDarunter steht, wie vielen dieser Partien deine Linien bis zum Ende folgen. Je länger die Linien, desto niedriger ist das; das ist normal. Hast du mehrere eigene Möglichkeiten, zählt nur die am besten abgedeckte. Ein „!“ kennzeichnet die Kapitel und Linien mit dem größten Gewicht: die wenigen, die zusammen bis zu drei Viertel der Partien ausmachen.\nEine Linie ohne gegnerische Züge hat keine Wahrscheinlichkeit: Sie hängt nur von dir ab.\n„Keine Partien“ heißt, dass es in dieser Datenbank niemand gespielt hat. Ein Strich heißt, dass noch nicht abgefragt wurde.\nDiese Zahlen brauchen eine Verbindung mit Lichess, unter Einstellungen → Statistik. Sie bleibt auf dem jeweiligen Gerät und wird nie synchronisiert.\nDie häufigsten Linien werden zuerst abgefragt, und die Zahlen erscheinen, während der Rest abgefragt wird. Kommt eine Linie in weniger als 1 von 10.000 Partien vor, wird der Rest nicht abgefragt, und sie zählt nicht zur Abdeckung.",
@@ -746,4 +746,18 @@ export default {
   "demo.enter": "Anmelden",
   "about.words.h": "Die Begriffe",
   "about.words.body": "Linie: alle Züge vom ersten bis zum Ende einer Variante. Das ist es, was du wiederholst.\nStufe: wie gut du eine Linie kannst. Je höher, desto später kommt sie wieder.\nBehalten: eine Linie, die erst in einem Monat oder später fällig ist.\nAktuell: eine Linie, die du schon wiederholt hast und die noch nicht fällig ist.\nPGN: der Text, in dem fast alle Schachprogramme Partien und Varianten speichern. Du bekommst ihn etwa bei Lichess oder ChessBase.\nGM: Meisterpartien. Lichess: Partien von Lichess-Spielern.\nSF: Stockfish, die Engine, die Stellungen bewertet.",
+  "rg.open": "Auf dem Brett ansehen",
+  "rg.mistake": "Zug {n}: Du hast {played} gespielt. Dein Repertoire spielt {expected}.",
+  "rg.toMistake": "Zum Fehler",
+  "rg.reviewLine": "Ganze Linie ansehen",
+  "rg.reviewMove": "Linie mit {move} ansehen",
+  "rg.viewGame": "Partie öffnen ↗",
+  "rg.with.white": "du hattest Weiß",
+  "rg.with.black": "du hattest Schwarz",
+  "rg.result.win": "gewonnen",
+  "rg.result.loss": "verloren",
+  "rg.result.draw": "remis",
+  "rg.gamePlayed": "In der Partie hast du {move} gespielt.",
+  "games.youPunished": "In der Partie hast du es mit {move} bestraft.",
+  "rg.soFar": "Die Partie bis hier",
 } satisfies Dict;

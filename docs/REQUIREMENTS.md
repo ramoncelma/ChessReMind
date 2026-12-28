@@ -154,7 +154,9 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
   tolerance** worse than the repertoire's. This is our reading of an ambiguous request;
   confirm with the owner if it matters.
 - G3. Blunder killer: find the best answer to blunders (100 centipawns or more) by
-  opponents in the user's own games with that repertoire.
+  opponents in the user's own games with that repertoire. It says which game it comes from
+  (opponent, rating, type, date, colour, result, moves so far) and, once solved, what the user
+  played then.
 
 ### Real games
 
@@ -162,8 +164,10 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
   other still works. Without a start date, the last 12 months.
 - J2. Leaving the repertoire from move 3 on is a deviation; earlier it is a different
   opening (owner decision).
-- J3. "Fix mistakes" goes back to each position without revealing what was played, and
-  allows retries (owner decision).
+- J3. "Fix mistakes" goes back to each position without revealing what was played until
+  the user answers, and allows retries (owner decision).
+- J4. Each deviation opens on a board in the app: the move played in red, the repertoire's in
+  green, the rest of the game, and a way to the whole line in Read (owner request).
 
 ### Data and sync
 

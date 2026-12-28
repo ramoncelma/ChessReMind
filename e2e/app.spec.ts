@@ -504,6 +504,70 @@ test("positions Lichess doesn't have are analysed on the device, unless turned o
   await expect(page.locator(".engine-line")).toHaveCount(1);
 });
 
+test("a real game that left the repertoire opens on a board, with a way to the line", async ({ page }) => {
+  const moves = "e4 e5 Nf3 Nc6 Bc4 Nd4 c3 Nxf3+ Qxf3";
+  await page.route("https://lichess.org/api/games/user/**", (route) =>
+    route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      contentType: "application/x-ndjson",
+      body: JSON.stringify({
+        id: "game1234", speed: "blitz", createdAt: Date.now() - 86_400_000, status: "mate", winner: "white", moves,
+        players: { white: { user: { id: "tester", name: "Tester" } }, black: { user: { id: "ana", name: "Ana" }, rating: 1850 } },
+      }) + "\n",
+    }),
+  );
+  // Black's 3... Nd4 loses more than a pawn; castling is the answer.
+  await page.route("https://lichess.org/api/cloud-eval**", (route) => {
+    const fen = new URL(route.request().url()).searchParams.get("fen")!;
+    const after = fen.startsWith("r1bqkbnr/pppp1ppp/8/4p3/2BnP3");
+    return route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      json: { fen, knodes: 1000, depth: 40, pvs: [{ cp: after ? 300 : 30, moves: after ? "f3d4 e5d4" : "g8f6" }] },
+    });
+  });
+  await importPgn(page, "1. e4 e5 2. Nf3 Nc6 3. Bb5 {The Spanish} a6", "Spanish");
+  await page.goto("./#settings/sync");
+  await page.getByLabel("Lichess username").fill("tester");
+  await page.getByLabel("Lichess username").blur();
+  await page.goto("./#realgames");
+  await page.getByRole("button", { name: "Fetch games" }).click();
+  await expect(page.getByText("move 3: played Bc4, expected Bb5")).toBeVisible();
+  await expect(page.getByText("vs Ana (1850) · Blitz")).toBeVisible();
+
+  await page.getByRole("button", { name: "See on the board" }).click();
+  await expect(page.getByText("Move 3: you played Bc4. Your repertoire plays Bb5.")).toBeVisible();
+  await expect(page.getByText(/vs Ana \(1850\) · Blitz · .* · you had White · you won/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the game" })).toHaveAttribute("href", "https://lichess.org/game1234");
+  await expect(page.locator(".board-wrap marker")).toHaveCount(2);
+  await expect(page.locator(".move.current")).toHaveText("Nc6");
+  await page.getByRole("button", { name: "Next move" }).click();
+  await expect(page.locator(".move.current")).toHaveText("3. Bc4");
+  await page.reload();
+  await expect(page.locator(".move.current")).toHaveText("Nc6");
+  await page.getByRole("button", { name: "Review the whole line" }).click();
+  await expect(page.locator(".move.current")).toHaveText("Bb5");
+  await expect(page.getByText("The Spanish")).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByText("Move 3: you played Bc4.")).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+
+  // Fixing it: what was played shows only after answering.
+  await page.getByRole("button", { name: "Fix mistakes (1)" }).click();
+  await expect(page.getByText("In the game you played")).toHaveCount(0);
+  await play(page, "f1", "b5");
+  await expect(page.getByText("In the game you played Bc4.")).toBeVisible();
+
+  await page.goto("./#games/blunder");
+  await expect(page.getByText("Ana has just blundered with 3… Nd4")).toBeVisible();
+  await expect(page.getByText(/vs Ana \(1850\) · Blitz · .* · you had White · you won/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the game" })).toHaveCount(0);
+  await play(page, "f3", "d4");
+  await expect(page.getByText("In the game you played c3.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the game" })).toBeVisible();
+  await page.getByText("The game up to here").click();
+  await expect(page.locator(".game-moves")).toHaveText("1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4");
+});
+
 test("connect to Lichess and disconnect", async ({ page }) => {
   await importPgn(page, "1. e4 e5 2. Nf3");
   await page.goto("./#read");

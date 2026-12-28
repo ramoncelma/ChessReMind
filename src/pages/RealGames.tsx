@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BackButton, Field, Segmented, toast } from "../components/ui";
-import { safeGameUrl } from "../chessUtil";
+import { gameMeta, GameLink } from "../components/GameInfo";
 import {
   analyzeAll,
   fetchChessComGames,
@@ -12,10 +12,11 @@ import {
   updateManualGames,
   type RealGame,
 } from "../games";
-import { useSan, useT, type Key } from "../i18n";
+import { useSan, useT } from "../i18n";
 import { go, up } from "../route";
 import { SPEEDS, useSettings } from "../settings";
 import type { Study } from "../types";
+import { GameView } from "./GameView";
 import { MistakesMode } from "./MistakesMode";
 
 export default function RealGames({
@@ -92,8 +93,7 @@ export default function RealGames({
   );
   const deviations = relevant.flatMap((r) =>
     r.deviations.map((d) => ({
-      studyName: r.study.name,
-      orientation: r.study.orientation,
+      study: r.study,
       ...d,
     })),
   );
@@ -150,24 +150,21 @@ export default function RealGames({
   if (view === "fix")
     return <MistakesMode deviations={deviations} onBack={() => up("realgames")} />;
 
+  // An address that no longer matches anything shows the list.
+  const report = view === "game" && reports.find((r) => r.study.id === path[1]);
+  const opened = report && report.deviations.find((d) => d.game.id === path[2]);
+  if (opened)
+    return (
+      <GameView
+        key={opened.game.id}
+        study={report.study}
+        deviation={opened}
+        onBack={() => up("realgames")}
+      />
+    );
+
   const total = games.length + manual.length;
   const configured = !!(lichess || chesscom);
-  const link = (g: RealGame) => {
-    const href = safeGameUrl(g.url);
-    return href ? (
-      <a className="analyze-link" href={href} target="_blank" rel="noopener noreferrer">
-        {t("rg.view")}
-      </a>
-    ) : null;
-  };
-  const meta = (g: RealGame) =>
-    [
-      t("rg.vs", { opp: g.opponent }),
-      (SPEEDS as string[]).includes(g.speed) ? t(`speed.${g.speed}` as Key) : "",
-      g.createdAt ? new Date(g.createdAt).toLocaleDateString(t.lang) : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
 
   return (
     <div className="page">
@@ -255,9 +252,15 @@ export default function RealGames({
                           played: san(d.played),
                           expected: d.expected.map(san).join(" / "),
                         })}
-                        <span className="muted small block">{meta(d.game)}</span>
+                        <span className="muted small block">{gameMeta(t, d.game)}</span>
                       </span>
-                      {link(d.game)}
+                      <button
+                        className="small"
+                        onClick={() => go("realgames", "game", r.study.id, d.game.id)}
+                      >
+                        {t("rg.open")}
+                      </button>
+                      <GameLink game={d.game} text="rg.view" />
                     </li>
                   ))}
                 </ul>
@@ -269,8 +272,8 @@ export default function RealGames({
                 <ul className="list">
                   {r.followed.map((g) => (
                     <li key={g.id} className="line-row">
-                      <span className="grow">{meta(g)}</span>
-                      {link(g)}
+                      <span className="grow">{gameMeta(t, g)}</span>
+                      <GameLink game={g} text="rg.view" />
                     </li>
                   ))}
                 </ul>

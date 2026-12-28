@@ -151,7 +151,7 @@ export default {
     "Devinez le coup : trouvez le coup de votre répertoire dans une position d'une ligne au hasard.\nEst-ce correct ? : dites si un coup est dans votre répertoire. Les faux sont moins bons que le vôtre d'au moins trois fois la tolérance du moteur.\nChasse aux gaffes : punissez les coups qui ont coûté un pion ou plus à vos vrais adversaires. Le jeu examine les 20 premiers coups de chaque partie.\nAucun ne modifie votre calendrier.",
   "about.realGames.h": "Parties réelles",
   "about.realGames.body":
-    "ChessReMind récupère vos parties sur Lichess et Chess.com, ou vous les ajoutez à la main, puis les compare à vos répertoires. Quitter votre répertoire à partir du coup 3 est un écart ; avant, c'est considéré comme une autre ouverture. Seuls les types de partie choisis pour chaque répertoire sont comparés.\n« Corriger les erreurs » vous ramène à ces positions sans dire ce que vous aviez joué.",
+    "ChessReMind récupère vos parties sur Lichess et Chess.com, ou vous les ajoutez à la main, puis les compare à vos répertoires. Quitter votre répertoire à partir du coup 3 est un écart ; avant, c'est considéré comme une autre ouverture. Seuls les types de partie choisis pour chaque répertoire sont comparés.\n« Corriger les erreurs » vous ramène à ces positions et ne dit ce que vous aviez joué qu'après votre réponse.\n« Voir sur l'échiquier » montre la position où vous avez quitté le répertoire : votre coup en rouge et celui du répertoire en vert. De là, vous pouvez ouvrir la ligne entière. Le résultat et le classement de l'adversaire apparaissent quand vous récupérez à nouveau les parties.",
   "about.weights.h": "Probabilités et couverture",
   "about.weights.body":
     "La probabilité d'une ligne est la fréquence à laquelle vos adversaires joueraient tous ses coups, en supposant que vous jouez les vôtres. C'est le produit de la fréquence de chacun de leurs coups, d'après les parties de maîtres (GM) ou les joueurs de Lichess filtrés à votre goût.\nChaque répertoire et chaque chapitre montre quelle part de toutes vos parties avec cette couleur lui revient, qu'elles suivent ou non une ligne jusqu'au bout. On peut donc les comparer. Chaque partie compte une seule fois : si plusieurs répètent les mêmes coups, elle va à celui qui a le plus de lignes à cet endroit. Les répertoires d'une couleur totalisent 100 % si vous répondez à tous les premiers coups de l'adversaire.\nEn dessous, vous voyez combien de ces parties vos lignes suivent jusqu'au bout. Il est normal que ce chiffre baisse quand les lignes sont plus longues. Si vous avez plusieurs options, seule la mieux couverte compte. Un « ! » signale les chapitres et les lignes qui pèsent le plus : les quelques-uns qui, ensemble, font jusqu'aux trois quarts des parties.\nUne ligne sans coup de l'adversaire n'a pas de probabilité : elle ne dépend que de vous.\n« Aucune partie » signifie que personne ne l'a joué dans cette base. Un tiret signifie que la recherche n'a pas encore été faite.\nCes chiffres nécessitent une connexion à Lichess, dans Réglages → Statistiques. Elle est conservée sur chaque appareil et n'est jamais synchronisée.\nLes lignes les plus fréquentes sont recherchées en premier, et les chiffres apparaissent pendant la recherche des autres. Quand une ligne apparaît dans moins d'une partie sur 10 000, la suite n'est pas recherchée et elle ne compte pas dans la couverture.",
@@ -749,4 +749,18 @@ export default {
   "demo.enter": "Se connecter",
   "about.words.h": "Les mots utilisés",
   "about.words.body": "Ligne : tous les coups du premier jusqu'à la fin d'une variante. C'est ce que vous révisez.\nNiveau : à quel point vous connaissez une ligne. Plus il est élevé, plus elle tarde à revenir.\nRetenue : une ligne qui ne revient pas avant un mois ou plus.\nÀ jour : une ligne déjà révisée qui n'est pas encore à revoir.\nPGN : le texte dans lequel presque tous les programmes d'échecs enregistrent parties et variantes. Lichess et ChessBase peuvent vous en donner un.\nGM : parties de maîtres. Lichess : parties de joueurs de Lichess.\nSF : Stockfish, le moteur qui évalue les positions.",
+  "rg.open": "Voir sur l'échiquier",
+  "rg.mistake": "Coup {n} : vous avez joué {played}. Votre répertoire joue {expected}.",
+  "rg.toMistake": "Aller à l'erreur",
+  "rg.reviewLine": "Revoir la ligne entière",
+  "rg.reviewMove": "Revoir la ligne avec {move}",
+  "rg.viewGame": "Ouvrir la partie ↗",
+  "rg.with.white": "vous aviez les Blancs",
+  "rg.with.black": "vous aviez les Noirs",
+  "rg.result.win": "gagnée",
+  "rg.result.loss": "perdue",
+  "rg.result.draw": "nulle",
+  "rg.gamePlayed": "Dans la partie, vous avez joué {move}.",
+  "games.youPunished": "Dans la partie, vous l’avez puni avec {move}.",
+  "rg.soFar": "La partie jusqu'ici",
 } satisfies Dict;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Chessboard, type PieceRenderObject } from "react-chessboard";
+import { Chessboard, type PieceRenderObject, defaultArrowOptions } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
 import { useT } from "../i18n";
 import { pieceUrl } from "../pieces";
@@ -35,6 +35,15 @@ function renderers(set: PieceSet): PieceRenderObject {
     }
   return out;
 }
+
+// Arrows for the right move and for the wrong one.
+export const GREEN = "rgba(46, 130, 60, 0.85)";
+export const RED = "rgba(200, 45, 60, 0.75)";
+
+const span = (x: string, y: string, i: number) => Math.abs(x.charCodeAt(i) - y.charCodeAt(i));
+const reach = ([from, to]: BoardArrow) => Math.max(span(from, to, 0), span(from, to, 1));
+const overlap = (arrows: BoardArrow[]) =>
+  new Set(arrows.map(([from]) => from)).size < arrows.length;
 
 export function Board({ fen, orientation, onMove, hintSquare, lastMove, arrows }: Props) {
   const t = useT();
@@ -102,7 +111,12 @@ export function Board({ fen, orientation, onMove, hintSquare, lastMove, arrows }
             targetSquare ? play(sourceSquare, targetSquare) : false,
           onSquareClick: ({ square }) => clickSquare(square),
           squareStyles,
-          arrows: (arrows ?? []).map(([startSquare, endSquare, color]) => ({
+          // Two moves of a piece along the same line overlap: the shorter goes on top, and
+          // solid, or their colours would mix.
+          arrowOptions: overlap(arrows ?? [])
+            ? { ...defaultArrowOptions, opacity: 1 }
+            : defaultArrowOptions,
+          arrows: [...(arrows ?? [])].sort((a, b) => reach(b) - reach(a)).map(([startSquare, endSquare, color]) => ({
             startSquare,
             endSquare,
             color,

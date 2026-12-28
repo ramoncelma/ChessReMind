@@ -151,7 +151,7 @@ export default {
     "Adivina la jugada: encuentra la jugada de tu repertorio en una posición de una línea al azar.\n¿Es correcta?: decide si una jugada está en tu repertorio. Las falsas son peores que la tuya en al menos tres veces la tolerancia del motor.\nCazaerrores: castiga jugadas que costaron a tus rivales reales un peón o más. Mira las primeras 20 jugadas de cada partida.\nNinguno cambia tu calendario.",
   "about.realGames.h": "Partidas reales",
   "about.realGames.body":
-    "ChessReMind descarga tus partidas de Lichess y Chess.com, o puedes añadirlas a mano, y las compara con tus repertorios. Si te sales del repertorio a partir de la jugada 3, es una desviación; antes, se considera otra apertura. Solo se comparan los tipos de partida elegidos en cada repertorio.\n«Corregir fallos» te lleva de vuelta a esas posiciones sin decirte qué jugaste.",
+    "ChessReMind descarga tus partidas de Lichess y Chess.com, o puedes añadirlas a mano, y las compara con tus repertorios. Si te sales del repertorio a partir de la jugada 3, es una desviación; antes, se considera otra apertura. Solo se comparan los tipos de partida elegidos en cada repertorio.\n«Corregir fallos» te lleva de vuelta a esas posiciones y no te dice qué jugaste hasta que respondes.\n«Ver en el tablero» muestra la posición en que te saliste: tu jugada en rojo y la de tu repertorio en verde. Desde ahí puedes abrir la línea entera. El resultado y la puntuación del rival salen al volver a descargar las partidas.",
   "about.weights.h": "Probabilidades y cobertura",
   "about.weights.body":
     "La probabilidad de una línea es con qué frecuencia tus rivales harían todas sus jugadas, suponiendo que tú haces las tuyas. Es el producto de la frecuencia de cada jugada suya, según partidas de maestros (GM) o de jugadores de Lichess filtrados a tu gusto.\nCada repertorio y cada capítulo muestra qué parte de todas tus partidas con ese color le toca, sigan o no una línea hasta el final. Así se pueden comparar. Cada partida cuenta una sola vez: si varios repiten las mismas jugadas, es del que tiene más líneas en ese punto. Los repertorios de un color suman el 100 % si tienes respuesta a todas las primeras jugadas del rival.\nDebajo verás cuántas de esas partidas siguen tus líneas hasta el final. Es normal que baje cuanto más largas son las líneas. Si tienes varias opciones propias, solo cuenta la mejor cubierta. El signo «!» señala los capítulos y las líneas que más pesan: los pocos que juntos suman hasta tres cuartas partes de las partidas.\nUna línea sin jugadas del rival no tiene probabilidad: solo depende de ti.\n«Sin partidas» significa que nadie la ha jugado en esa base. Un guion significa que aún no se ha consultado.\nEstos datos necesitan una conexión con Lichess, en Ajustes → Estadísticas. Se guarda en cada dispositivo y nunca se sincroniza.\nSe consultan primero las líneas más frecuentes, y los números van apareciendo mientras se consulta el resto. Cuando una línea sale en menos de 1 de cada 10.000 partidas, el resto no se consulta y no suma a la cobertura.",
@@ -747,4 +747,18 @@ export default {
   "demo.enter": "Entrar",
   "about.words.h": "Las palabras que usamos",
   "about.words.body": "Línea: todas las jugadas desde la primera hasta el final de una variante. Es lo que repasas.\nNivel: lo bien que te sabes una línea. Cuanto más alto, más tarda en volver.\nRetenida: una línea que no toca hasta dentro de un mes o más.\nAl día: una línea que ya has repasado y que aún no toca.\nPGN: el texto con el que casi todos los programas de ajedrez guardan partidas y variantes. Lo puedes sacar de Lichess o de ChessBase.\nGM: partidas de maestros. Lichess: partidas de jugadores de Lichess.\nSF: Stockfish, el motor que valora las posiciones.",
+  "rg.open": "Ver en el tablero",
+  "rg.mistake": "Jugada {n}: jugaste {played}. Tu repertorio juega {expected}.",
+  "rg.toMistake": "Ir al error",
+  "rg.reviewLine": "Revisar la línea entera",
+  "rg.reviewMove": "Revisar la línea con {move}",
+  "rg.viewGame": "Abrir la partida ↗",
+  "rg.with.white": "jugabas con blancas",
+  "rg.with.black": "jugabas con negras",
+  "rg.result.win": "ganaste",
+  "rg.result.loss": "perdiste",
+  "rg.result.draw": "tablas",
+  "rg.gamePlayed": "En la partida jugaste {move}.",
+  "games.youPunished": "En la partida lo castigaste con {move}.",
+  "rg.soFar": "La partida hasta aquí",
 } satisfies Dict;

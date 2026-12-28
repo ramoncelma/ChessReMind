@@ -2092,6 +2092,13 @@ button.no { color: var(--bad); border-color: var(--bad); }
   white-space: nowrap;
 }
 
+.line-row > .grow {
+  flex-basis: 220px;
+}
+.game-moves {
+  margin: 8px 0 0;
+  line-height: 1.7;
+}
 .plan-line {
   margin: 0;
 }

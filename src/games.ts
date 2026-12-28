@@ -3,7 +3,7 @@ import { Chess } from "chess.js";
 import { normSan, safeGameUrl, uuid } from "./chessUtil";
 import { markDirty } from "./dirty";
 import type { Speed } from "./settings";
-import type { Study } from "./types";
+import type { Line, Orientation, Study } from "./types";
 
 export interface RealGame {
   id: string;
@@ -13,7 +13,11 @@ export interface RealGame {
   createdAt: number;
   opponent: string;
   moves: string[]; // SAN
+  result?: "win" | "loss" | "draw"; // the user's
+  rating?: number; // the opponent's
 }
+
+type Extra = Pick<RealGame, "result" | "rating">;
 
 const GAMES_KEY = "chessmemo.lichessGames";
 const MANUAL_GAMES_KEY = "chessmemo.manualGames";
@@ -68,6 +72,24 @@ export function parseManualPgn(
   }
 }
 
+const ratingOf = (v: unknown): Extra =>
+  typeof v === "number" && v > 0 ? { rating: v } : {};
+
+const LICHESS_DRAWS = ["draw", "stalemate", "outoftime", "timeout"];
+
+// Games stopped or never started have no result.
+function lichessResult(winner: unknown, status: unknown, color: string): Extra {
+  if (winner === "white" || winner === "black")
+    return { result: winner === color ? "win" : "loss" };
+  return LICHESS_DRAWS.includes(String(status)) ? { result: "draw" } : {};
+}
+
+// Chess.com gives each side its own: "win", how it lost, or why it was a draw.
+function chessComResult(mine: unknown, theirs: unknown): Extra {
+  if (typeof mine !== "string" || typeof theirs !== "string") return {};
+  return { result: mine === "win" ? "win" : theirs === "win" ? "loss" : "draw" };
+}
+
 // Fetch a user's games from the Lichess public API (CORS-enabled, no auth).
 export async function fetchLichessGames(
   user: string,
@@ -113,6 +135,8 @@ export async function fetchLichessGames(
       createdAt: g.createdAt ?? 0,
       opponent,
       moves: typeof g.moves === "string" && g.moves ? g.moves.split(" ") : [],
+      ...lichessResult(g.winner, g.status, color),
+      ...ratingOf(g.players?.[color === "white" ? "black" : "white"]?.rating),
     });
   }
   return games;
@@ -175,6 +199,9 @@ export async function fetchChessComGames(
           ? ((g.black as Record<string, unknown>)?.username as string) ?? "?"
           : ((g.white as Record<string, unknown>)?.username as string) ?? "?";
 
+      const mine = g[color] as Record<string, unknown>;
+      const theirs = g[color === "white" ? "black" : "white"] as Record<string, unknown>;
+
       let moves: string[] = [];
       try {
         const ch = new Chess();
@@ -192,6 +219,8 @@ export async function fetchChessComGames(
         createdAt: endTime,
         opponent: opp,
         moves,
+        ...chessComResult(mine.result, theirs.result),
+        ...ratingOf(theirs.rating),
       });
     }
   }
@@ -263,10 +292,29 @@ export function analyzeGame(
   return { kind: "followed" };
 }
 
+// How many moves had been played when the user left the repertoire.
+export const deviationPly = (side: Orientation, fullmove: number): number =>
+  (fullmove - 1) * 2 + (side === "black" ? 1 : 0);
+
+// The lines that start with these moves; those the user has paused, last.
+export function linesAfter(study: Study, sans: string[]): Line[] {
+  const want = sans.map(normSan);
+  return study.lines
+    .filter((l) => want.every((san, i) => l.moves[i] && normSan(l.moves[i].san) === san))
+    .sort((a, b) => Number(!!a.paused) - Number(!!b.paused));
+}
+
+export interface Deviation {
+  game: RealGame;
+  fullmove: number;
+  played: string;
+  expected: string[];
+}
+
 export interface StudyReport {
   study: Study;
   followed: RealGame[];
-  deviations: { game: RealGame; fullmove: number; played: string; expected: string[] }[];
+  deviations: Deviation[];
 }
 
 export function analyzeAll(studies: Study[], games: RealGame[]): StudyReport[] {

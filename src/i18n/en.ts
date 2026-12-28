@@ -149,7 +149,7 @@ export default {
     "Guess the move: find your repertoire's move in a position from a random line.\nIs this correct?: decide whether a move is in your repertoire. The false ones are at least three times the engine tolerance worse than yours.\nBlunder killer: punish moves that cost your real opponents a pawn or more. It looks at the first 20 moves of each game.\nNone of them changes your schedule.",
   "about.realGames.h": "Real games",
   "about.realGames.body":
-    "ChessReMind fetches your games from Lichess and Chess.com, or you can add them by hand, and compares them with your repertoires. If you leave your repertoire from move 3 on, it's a deviation; before that, it's treated as a different opening. Only the game types chosen for each repertoire are compared.\n“Fix mistakes” takes you back to those positions without telling you what you played.",
+    "ChessReMind fetches your games from Lichess and Chess.com, or you can add them by hand, and compares them with your repertoires. If you leave your repertoire from move 3 on, it's a deviation; before that, it's treated as a different opening. Only the game types chosen for each repertoire are compared.\n“Fix mistakes” takes you back to those positions, and only tells you what you played once you've answered.\n“See on the board” shows the position where you left your repertoire: your move in red and your repertoire's in green. From there you can open the whole line. The result and the opponent's rating appear when you fetch the games again.",
   "about.weights.h": "Probabilities and coverage",
   "about.weights.body":
     "The probability of a line is how often your opponents would play all its moves, assuming you play yours. It's the product of how often each of their moves is chosen, according to master games (GM) or Lichess players filtered to your taste.\nEach repertoire and each chapter shows what share of all your games with that colour it gets, whether or not they follow a line to the end. So they can be compared. Each game counts once: if several repeat the same moves, it goes to the one with the most lines at that point. The repertoires with one colour add up to 100% if you answer every first move by the opponent.\nBelow it you see how many of those games your lines follow to the end. It's normal for this to be lower the longer the lines are. If you have several options of your own, only the best covered counts. A “!” marks the chapters and lines that carry the most weight: the few that together make up as much as three quarters of the games.\nA line with no opponent's moves has no probability: it only depends on you.\n“No games” means nobody in that database played it. A dash means it hasn't been looked up yet.\nThese figures need a connection to Lichess, in Settings → Statistics. It's kept on each device and never synced.\nThe most common lines are looked up first, and numbers appear while the rest are looked up. Once a line comes up in fewer than 1 in 10,000 games, the rest of it isn't looked up, and it adds nothing to the coverage.",
@@ -738,4 +738,18 @@ export default {
   "demo.enter": "Sign in",
   "about.words.h": "The words we use",
   "about.words.body": "Line: all the moves from the first to the end of a variation. It's what you review.\nLevel: how well you know a line. The higher, the longer until it comes back.\nRetained: a line that isn't due for a month or more.\nUp to date: a line you've reviewed that isn't due yet.\nPGN: the text most chess programs use to write down games and variations. Lichess and ChessBase can give you one.\nGM: games by masters. Lichess: games by Lichess players.\nSF: Stockfish, the engine that scores positions.",
+  "rg.open": "See on the board",
+  "rg.mistake": "Move {n}: you played {played}. Your repertoire plays {expected}.",
+  "rg.toMistake": "Go to the mistake",
+  "rg.reviewLine": "Review the whole line",
+  "rg.reviewMove": "Review the line with {move}",
+  "rg.viewGame": "Open the game ↗",
+  "rg.with.white": "you had White",
+  "rg.with.black": "you had Black",
+  "rg.result.win": "you won",
+  "rg.result.loss": "you lost",
+  "rg.result.draw": "draw",
+  "rg.gamePlayed": "In the game you played {move}.",
+  "games.youPunished": "In the game you punished it with {move}.",
+  "rg.soFar": "The game up to here",
 };

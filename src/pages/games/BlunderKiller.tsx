@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Chess } from "chess.js";
-import { lossFor, shuffled } from "../../chessUtil";
-import { Board } from "../../components/Board";
+import { Chess, type Move } from "chess.js";
+import { lossFor, numberedMoves, shuffled } from "../../chessUtil";
+import { Board, GREEN, RED, type BoardArrow } from "../../components/Board";
+import { gameMeta, GameLink } from "../../components/GameInfo";
 import { lookupPair } from "../../engineCache";
 import { analyzeGame, loadGames, loadManualGames, type RealGame } from "../../games";
 import { useSan, useT } from "../../i18n";
@@ -13,9 +14,12 @@ import { GameFrame } from "./GameFrame";
 interface Puzzle {
   id: string;
   fen: string; // after the blunder, user to move
+  last: { from: string; to: string }; // the blunder
   blunder: string;
   move: number;
-  opponent: string;
+  game: RealGame;
+  before: string[]; // the game up to the blunder, included
+  reply: { from: string; to: string; san: string } | null; // what the user played then
   best: { from: string; to: string; san: string };
   good: string[]; // from+to of every move about as strong
 }
@@ -23,6 +27,16 @@ interface Puzzle {
 const MIN_BLUNDER_CP = 100;
 const MAX_LOOKUPS = 60; // new positions per search, to stay polite with Lichess
 const LAST_PLY = 40; // ChessReMind is about the opening
+
+function replyTo(fen: string, san: string | undefined): Puzzle["reply"] {
+  if (!san) return null;
+  try {
+    const m = new Chess(fen).move(san);
+    return { from: m.from, to: m.to, san: m.san };
+  } catch {
+    return null;
+  }
+}
 
 // Opponents' blunders in the user's own games with this repertoire. Positions
 // are scored as the search goes, so it fills the cache by itself.
@@ -36,10 +50,15 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
   const [score, setScore] = useState({ right: 0, wrong: 0 });
   const [solved, setSolved] = useState(false);
   const run = useRef(0);
+  // Saving probabilities or scores in the background makes a new `study` object: that must
+  // not start the search again, or take away the position being solved.
+  const latest = useRef(study);
+  latest.current = study;
   // Games gone through to the end, and positions already examined ("game:ply").
   const seen = useRef(new Set<string>());
 
   const search = useCallback(async () => {
+    const study = latest.current;
     const id = ++run.current;
     const live = () => run.current === id;
     setPuzzle(null);
@@ -59,9 +78,9 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
       let offBook = false; // Lichess won't know the rest of this game either
       for (let ply = 0; ply < Math.min(LAST_PLY, game.moves.length); ply++) {
         const before = chess.fen();
-        let san: string;
+        let made: Move;
         try {
-          san = chess.move(game.moves[ply]).san;
+          made = chess.move(game.moves[ply]);
         } catch {
           break;
         }
@@ -84,9 +103,12 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
         setPuzzle({
           id: key,
           fen: chess.fen(),
-          blunder: san,
+          last: { from: made.from, to: made.to },
+          blunder: made.san,
           move: Math.floor(ply / 2) + 1,
-          opponent: game.opponent,
+          game,
+          before: chess.history(),
+          reply: replyTo(chess.fen(), game.moves[ply + 1]),
           best: {
             from: best.firstUci!.slice(0, 2),
             to: best.firstUci!.slice(2, 4),
@@ -102,7 +124,7 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
     }
     setExhausted(true);
     setState("none");
-  }, [study]);
+  }, []);
 
   useEffect(() => {
     void search();
@@ -123,6 +145,16 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
     setState(ok ? "done" : "wrong");
     return false;
   }
+
+  const reply = puzzle?.reply;
+  const punished = !!reply && !!puzzle?.good.includes(reply.from + reply.to);
+  const arrows: BoardArrow[] =
+    puzzle && state === "done"
+      ? [
+          ...(reply && !punished ? [[reply.from, reply.to, RED] as BoardArrow] : []),
+          [puzzle.best.from, puzzle.best.to, GREEN],
+        ]
+      : [];
 
   return (
     <GameFrame title={t("games.blunder")} {...score} onExit={onExit}>
@@ -149,19 +181,17 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
         <>
           <p className="center-text">
             {t("games.blunderIntro", {
-              opponent: puzzle.opponent,
+              opponent: puzzle.game.opponent,
               move: `${puzzle.move}${study.orientation === "white" ? "…" : "."} ${san(puzzle.blunder)}`,
             })}
           </p>
+          <p className="muted small center-text">{gameMeta(t, puzzle.game, true)}</p>
           <Board
             fen={puzzle.fen}
             orientation={study.orientation}
             onMove={state === "done" ? undefined : onMove}
-            arrows={
-              state === "done"
-                ? [[puzzle.best.from, puzzle.best.to, "rgba(46, 130, 60, 0.85)"]]
-                : []
-            }
+            lastMove={puzzle.last}
+            arrows={arrows}
           />
           <div className="drill-status" aria-live="polite">
             {state === "asking" && <span className="turn-pill">{t("games.punish")}</span>}
@@ -177,12 +207,22 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
                   {solved ? "✓ " : ""}
                   {t("games.best", { san: san(puzzle.best.san) })}
                 </span>
+                {reply && (
+                  <p className="small center-text">
+                    {t(punished ? "games.youPunished" : "rg.gamePlayed", { move: san(reply.san) })}
+                  </p>
+                )}
                 <button className="primary big" autoFocus onClick={() => void search()}>
                   {t("common.next")}
                 </button>
+                <GameLink game={puzzle.game} text="rg.viewGame" />
               </div>
             )}
           </div>
+          <details>
+            <summary>{t("rg.soFar")}</summary>
+            <p className="game-moves">{numberedMoves(puzzle.before.map(san))}</p>
+          </details>
         </>
       )}
     </GameFrame>

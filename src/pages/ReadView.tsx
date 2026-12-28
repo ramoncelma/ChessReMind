@@ -12,7 +12,7 @@ import { EvalTag, WeightTags } from "../components/WeightTags";
 import { formatUntil, useSan, useT, type TFn } from "../i18n";
 import { lichessAnalysisUrl } from "../lichess";
 import { parsePgn, type PgnNode } from "../pgnTree";
-import { go, up } from "../route";
+import { cameFrom, go, leave, up } from "../route";
 import { isDue } from "../srs";
 import { summarizeTimes, type TimeSummary } from "../stats";
 import type { Line, LineMove, Study } from "../types";
@@ -39,7 +39,9 @@ export default function ReadView(props: Props) {
         key={line.id}
         {...props}
         line={line}
-        onBack={() => up("read", study.id, line.chapterIdx)}
+        onBack={() =>
+          cameFrom("realgames") ? leave() : up("read", study.id, line.chapterIdx)
+        }
       />
     );
   if (path[1] === "all" && chapter !== null)

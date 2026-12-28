@@ -151,7 +151,7 @@ export default {
     "Endevina la jugada: troba la jugada del teu repertori en una posició d'una línia a l'atzar.\nÉs correcta?: decideix si una jugada és al teu repertori. Les falses són pitjors que la teva en almenys tres vegades la tolerància del motor.\nCaçaerrors: castiga jugades que van costar als teus rivals reals un peó o més. Mira les primeres 20 jugades de cada partida.\nCap no canvia el teu calendari.",
   "about.realGames.h": "Partides reals",
   "about.realGames.body":
-    "ChessReMind descarrega les teves partides de Lichess i Chess.com, o les pots afegir a mà, i les compara amb els teus repertoris. Si surts del repertori a partir de la jugada 3, és una desviació; abans, es considera una altra obertura. Només es comparen els tipus de partida triats a cada repertori.\n«Corregeix errors» et torna a aquestes posicions sense dir-te què vas jugar.",
+    "ChessReMind descarrega les teves partides de Lichess i Chess.com, o les pots afegir a mà, i les compara amb els teus repertoris. Si surts del repertori a partir de la jugada 3, és una desviació; abans, es considera una altra obertura. Només es comparen els tipus de partida triats a cada repertori.\n«Corregeix errors» et torna a aquestes posicions i no et diu què vas jugar fins que respons.\n«Veure al tauler» mostra la posició en què vas sortir del repertori: la teva jugada en vermell i la del repertori en verd. Des d'allà pots obrir la línia sencera. El resultat i la puntuació del rival surten en tornar a descarregar les partides.",
   "about.weights.h": "Probabilitats i cobertura",
   "about.weights.body":
     "La probabilitat d'una línia és amb quina freqüència els teus rivals farien totes les seves jugades, suposant que tu fas les teves. És el producte de la freqüència de cada jugada seva, segons partides de mestres (GM) o de jugadors de Lichess filtrats al teu gust.\nCada repertori i cada capítol mostra quina part de totes les teves partides amb aquell color li toca, segueixin o no una línia fins al final. Així es poden comparar. Cada partida compta una sola vegada: si n'hi ha diversos que repeteixen les mateixes jugades, és del que té més línies en aquell punt. Els repertoris d'un color sumen el 100 % si tens resposta a totes les primeres jugades del rival.\nA sota veuràs quantes d'aquestes partides segueixen les teves línies fins al final. És normal que baixi com més llargues són les línies. Si tens diverses opcions pròpies, només compta la més ben coberta. El signe «!» assenyala els capítols i les línies que més pesen: els pocs que junts sumen fins a tres quartes parts de les partides.\nUna línia sense jugades del rival no té probabilitat: només depèn de tu.\n«Sense partides» vol dir que ningú l'ha jugada en aquella base. Un guió vol dir que encara no s'ha consultat.\nAquestes dades necessiten una connexió amb Lichess, a Ajustos → Estadístiques. Es desa a cada dispositiu i mai se sincronitza.\nPrimer es consulten les línies més freqüents, i els números van apareixent mentre es consulta la resta. Quan una línia surt en menys d'1 de cada 10.000 partides, la resta no es consulta i no suma a la cobertura.",
@@ -745,4 +745,18 @@ export default {
   "demo.enter": "Entra",
   "about.words.h": "Les paraules que fem servir",
   "about.words.body": "Línia: totes les jugades des de la primera fins al final d'una variant. És el que repasses.\nNivell: com de bé et saps una línia. Com més alt, més triga a tornar.\nRetinguda: una línia que no toca fins d'aquí a un mes o més.\nAl dia: una línia que ja has repassat i que encara no toca.\nPGN: el text amb què gairebé tots els programes d'escacs desen partides i variants. El pots treure de Lichess o de ChessBase.\nGM: partides de mestres. Lichess: partides de jugadors de Lichess.\nSF: Stockfish, el motor que valora les posicions.",
+  "rg.open": "Veure al tauler",
+  "rg.mistake": "Jugada {n}: vas jugar {played}. El teu repertori juga {expected}.",
+  "rg.toMistake": "Ves a l'error",
+  "rg.reviewLine": "Repassar la línia sencera",
+  "rg.reviewMove": "Repassar la línia amb {move}",
+  "rg.viewGame": "Obrir la partida ↗",
+  "rg.with.white": "jugaves amb blanques",
+  "rg.with.black": "jugaves amb negres",
+  "rg.result.win": "vas guanyar",
+  "rg.result.loss": "vas perdre",
+  "rg.result.draw": "taules",
+  "rg.gamePlayed": "A la partida vas jugar {move}.",
+  "games.youPunished": "A la partida ho vas castigar amb {move}.",
+  "rg.soFar": "La partida fins aquí",
 } satisfies Dict;

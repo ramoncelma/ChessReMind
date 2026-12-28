@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { moveLabel, positionKey } from "../chessUtil";
-import { Board, type BoardArrow } from "../components/Board";
+import { Board, GREEN, RED, type BoardArrow } from "../components/Board";
 import { Icon } from "../components/Icon";
 import { SignInButtons } from "../components/SignIn";
 import { inDemo } from "../demo";
@@ -45,8 +45,6 @@ type Phase =
   | { kind: "wrong"; elsewhere?: string } // `elsewhere`: the line the move belongs to
   | { kind: "done" };
 
-const GREEN = "rgba(46, 130, 60, 0.85)";
-const RED = "rgba(200, 45, 60, 0.75)";
 const MAX_TIMES = 20; // response times kept per line and per move
 const GRADES: Grade[] = ["again", "hard", "good", "easy"];
 

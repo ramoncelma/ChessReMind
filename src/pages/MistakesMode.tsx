@@ -1,33 +1,45 @@
 import { useState } from "react";
 import { Chess } from "chess.js";
 import { normSan, shuffled } from "../chessUtil";
-import { Board } from "../components/Board";
+import { Board, GREEN, RED, type BoardArrow } from "../components/Board";
+import { gameMeta, GameLink } from "../components/GameInfo";
 import { BackButton, EmptyState } from "../components/ui";
-import type { RealGame } from "../games";
+import { deviationPly, type Deviation } from "../games";
 import { useSan, useT } from "../i18n";
-import type { Orientation } from "../types";
+import { go } from "../route";
+import type { Study } from "../types";
 
-export interface DeviationRef {
-  studyName: string;
-  orientation: Orientation;
-  game: RealGame;
-  fullmove: number;
-  expected: string[];
+export interface DeviationRef extends Deviation {
+  study: Study;
 }
+
+const plyOf = (d: DeviationRef) => deviationPly(d.study.orientation, d.fullmove);
 
 function positionOf(d: DeviationRef): string | null {
   const chess = new Chess();
-  const ply = (d.fullmove - 1) * 2 + (d.orientation === "black" ? 1 : 0);
   try {
-    for (const san of d.game.moves.slice(0, ply)) chess.move(san);
+    for (const san of d.game.moves.slice(0, plyOf(d))) chess.move(san);
     return chess.fen();
   } catch {
     return null;
   }
 }
 
+// Arrows for the move played then and the repertoire's.
+function arrowsOf(d: DeviationRef & { fen: string }): BoardArrow[] {
+  const arrow = (san: string, color: string): BoardArrow[] => {
+    try {
+      const m = new Chess(d.fen).move(san);
+      return [[m.from, m.to, color]];
+    } catch {
+      return [];
+    }
+  };
+  return [...arrow(d.played, RED), ...d.expected.flatMap((e) => arrow(e, GREEN))];
+}
+
 // Replays the positions where the user left their repertoire in real games. The
-// move they played then is never mentioned, so the same slip can happen again.
+// move they played then isn't mentioned until they answer, so the same slip can happen again.
 export function MistakesMode({
   deviations,
   onBack,
@@ -78,7 +90,7 @@ export function MistakesMode({
       <div className="row">
         <BackButton onClick={onBack} />
         <span className="muted small">
-          {idx + 1}/{order.length} · {dev.studyName}
+          {idx + 1}/{order.length} · {dev.study.name}
         </span>
       </div>
       <p className="muted center-text">
@@ -86,8 +98,9 @@ export function MistakesMode({
       </p>
       <Board
         fen={after ?? dev.fen}
-        orientation={dev.orientation}
+        orientation={dev.study.orientation}
         onMove={open ? onMove : undefined}
+        arrows={open ? [] : arrowsOf(dev)}
       />
       <div className="drill-status" aria-live="polite">
         {phase === "asking" && <span className="turn-pill">{t("games.yourMove")}</span>}
@@ -103,6 +116,10 @@ export function MistakesMode({
               {phase === "right" ? "✓ " : `${t("drill.linePlays")} `}
               {dev.expected.map(show).join(" / ")}
             </span>
+            <p className="small center-text">
+              {t("rg.gamePlayed", { move: show(dev.played) })}
+            </p>
+            <p className="muted small center-text">{gameMeta(t, dev.game, true)}</p>
             <button
               className="primary big"
               autoFocus
@@ -114,6 +131,15 @@ export function MistakesMode({
             >
               {t("common.next")}
             </button>
+            <div className="wrong-links">
+              <GameLink game={dev.game} text="rg.viewGame" />
+              <button
+                className="analyze-link"
+                onClick={() => go("realgames", "game", dev.study.id, dev.game.id)}
+              >
+                {t("rg.open")}
+              </button>
+            </div>
           </div>
         )}
       </div>

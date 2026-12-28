@@ -27,7 +27,7 @@ storage  persistentCache  validate  backup  cloud ──> worker/ (sign-in, D1)
 | Background work | `studyJobs.ts`, `requestQueue.ts` | Fills in probabilities and scores. What the user is looking at goes first. |
 | Lichess sign-in | `lichessAuth.ts` | OAuth with PKCE. Lichess comes back to the app's address with `?code=…`, which `App.tsx` handles before drawing the first screen. |
 | Lichess studies | `lichessStudy.ts`, `studyUpdate.ts` | Reading a study from its link, and updating the repertoire made from it with the same three-way merge as sync (`mergePgn`). The common copy is the chapter's own PGN while it's unedited (its headers say where it came from), and `Chapter.origin` after that: always read it with `originOf`, and rewrite a PGN through `linkedTo`. |
-| Real games | `games.ts` | Fetching and comparing with repertoires. |
+| Real games | `games.ts`, `pages/GameView.tsx` | Fetching and comparing with repertoires. `#realgames/game/<study>/<game>` shows a deviation on a board. |
 | Data | `storage.ts`, `persistentCache.ts`, `validate.ts`, `backup.ts` | Loading, checking, exporting, merging. |
 | Accounts and sync | `sync.ts`, `syncStats.ts`, `cloud.ts`, `compact.ts`, `merge.ts`, `dirty.ts` | Sign-in state, uploads, conflicts. |
 | Without an account | `demo.ts`, `demoStudies.ts`, `components/SignIn.tsx` | Example repertoires in memory. `inDemo()` stops `studyStore`, `storage` and `dirty` from saving. |

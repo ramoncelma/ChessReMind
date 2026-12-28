@@ -171,6 +171,11 @@ export function sanitizeGames(raw: unknown): RealGame[] {
       createdAt: num(g.createdAt) ?? 0,
       opponent: str(g.opponent, "?").slice(0, 200),
       moves: list(g.moves).filter((m): m is string => typeof m === "string"),
+      // Games fetched before December 2026 don't have these.
+      ...(g.result === "win" || g.result === "loss" || g.result === "draw"
+        ? { result: g.result }
+        : {}),
+      ...(num(g.rating) ? { rating: num(g.rating) } : {}),
     }));
 }
 

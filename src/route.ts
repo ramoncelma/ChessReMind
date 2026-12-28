@@ -85,6 +85,10 @@ export function leave(): void {
   else go("dashboard");
 }
 
+// Whether this screen was opened from one of that tab's.
+export const cameFrom = (tab: Tab): boolean =>
+  ((window.history.state as { from?: string } | null)?.from ?? "").startsWith(`#${tab}/`);
+
 // The app's own "Back". Goes back if that's where the user came from; otherwise
 // (opened from another screen or a link) takes the place of the current screen.
 export function up(tab: Tab, ...path: (string | number)[]): void {
