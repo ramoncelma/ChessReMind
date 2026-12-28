@@ -143,6 +143,9 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
 
 - E7. On the dashboard, each level opens to show its lines by repertoire and chapter, to read
   one or practise them all (owner decision). Paused lines are listed but not practised.
+- E8. The app doesn't explain why a move is good or bad, neither with rules on top of Stockfish
+  nor with an AI model, local or in the cloud (owner decision, December 2026): a wrong
+  explanation would harm the app's image more than right ones would help.
 
 ### Reading and Explorer
 
