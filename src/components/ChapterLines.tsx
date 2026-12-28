@@ -36,6 +36,7 @@ export function ChapterLines({
   actions,
   toolbar,
   renderLine,
+  below,
 }: {
   study: Study;
   mode: string; // "Practice" or "Read": the two look alike
@@ -43,6 +44,7 @@ export function ChapterLines({
   actions: StudyActions;
   toolbar: (chapterIdx: number) => ReactNode;
   renderLine: (line: Line, text: ReactNode, shown: Line[]) => ReactNode; // `shown`: the list
+  below?: (chapterIdx: number) => ReactNode;
 }) {
   const t = useT();
   const { coverageThreshold, weightRankingSource: source, chapterView, lineOrder } = useSettings();
@@ -186,6 +188,7 @@ export function ChapterLines({
           ),
         )}
       </ul>
+      {below?.(chapter)}
     </div>
   );
 }

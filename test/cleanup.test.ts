@@ -108,7 +108,7 @@ describe("repeated lines", () => {
   it("deleting a copy keeps the line and its progress in the other chapter", () => {
     const line = s.lines.find((l) => sans(l) === "e4 e5 Nc3 Nf6")!;
     const from = { idx: 0, chapter: s.chapters[0] };
-    const out = removeLines(s, [{ sans: split("e4 e5 Nc3 Nf6"), from }], true)!;
+    const out = removeLines(s, [{ sans: split("e4 e5 Nc3 Nf6"), from }], { onlyRepeated: true })!;
     expect(out.emptied).toEqual([]);
     expect(out.study.lines.find((l) => l.id === line.id)).toMatchObject({
       chapterIdx: 1,
@@ -123,7 +123,7 @@ describe("repeated lines", () => {
       sans: split("e4 e5 Nc3 Nf6"),
       from: { idx, chapter: s.chapters[idx] },
     }));
-    const { study } = removeLines(s, doomed, true)!;
+    const { study } = removeLines(s, doomed, { onlyRepeated: true })!;
     expect(all(study)).toEqual(all(s));
   });
 
@@ -131,7 +131,7 @@ describe("repeated lines", () => {
     const out = removeLines(
       s,
       [{ sans: split("e4 e5 Nc3 Nf6"), from: { idx: 1, chapter: s.chapters[1] } }],
-      true,
+      { onlyRepeated: true },
     )!;
     expect(out.emptied).toEqual(["Chapter 2"]);
     expect(out.study.chapters.map((c) => c.name)).toEqual(["Chapter 1", "Chapter 3"]);

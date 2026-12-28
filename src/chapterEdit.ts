@@ -1,6 +1,7 @@
 import { linkedTo, originOf } from "./lichessStudy";
 import { buildLines } from "./pgn";
 import { parsePgn, treeToPgn, type PgnNode, type PgnTree } from "./pgnTree";
+import { newSchedule } from "./srs";
 import type { Chapter, Line, Orientation, Study } from "./types";
 
 // Changes to a chapter's moves and notes. The PGN is rewritten and the lines are
@@ -72,32 +73,64 @@ export function keepElsewhere(before: Line[], after: Study): Study {
 }
 
 export function dropChapter(study: Study, idx: number): Study {
+  const without = (lines: Line[]) =>
+    lines
+      .filter((l) => l.chapterIdx !== idx)
+      .map((l) => (l.chapterIdx > idx ? { ...l, chapterIdx: l.chapterIdx - 1 } : l));
   return keepElsewhere(study.lines, {
     ...study,
     chapters: study.chapters.filter((_, i) => i !== idx),
-    lines: study.lines
-      .filter((l) => l.chapterIdx !== idx)
-      .map((l) => (l.chapterIdx > idx ? { ...l, chapterIdx: l.chapterIdx - 1 } : l)),
+    lines: without(study.lines),
+    ...(study.archived ? { archived: without(study.archived) } : {}),
   });
 }
 
-// Replace a chapter's tree. Null if it would leave the chapter without lines.
-export function replaceTree(study: Study, idx: number, tree: PgnTree): Study | null {
+export const archivedIn = (study: Study, idx: number): Line[] =>
+  (study.archived ?? []).filter((l) => l.chapterIdx === idx);
+
+// An archived line that its chapter has again isn't archived any more.
+export function settleArchive(study: Study): Study {
+  if (!study.archived?.length) return study;
+  const live = study.chapters.map((c, idx) =>
+    archivedIn(study, idx).length
+      ? new Set(chapterLines(c, study.orientation).map((l) => signature(l.moves)))
+      : null,
+  );
+  return {
+    ...study,
+    archived: study.archived.filter((l) => !live[l.chapterIdx]?.has(signature(l.moves))),
+  };
+}
+
+// Replace a chapter's tree. Null if it would leave the chapter without lines, which only
+// one with archived lines can be.
+export function replaceTree(
+  study: Study,
+  idx: number,
+  tree: PgnTree,
+  mayBeEmpty = archivedIn(study, idx).length > 0,
+): Study | null {
   const chapter = study.chapters[idx];
   const pgn = treeToPgn(tree, chapter.name);
   const lines = buildLines(pgn, study.orientation, idx);
-  if (lines.length === 0) return null;
+  if (lines.length === 0 && !mayBeEmpty) return null;
 
-  return keepElsewhere(study.lines, {
+  const next = keepElsewhere(study.lines, {
     ...study,
     chapters: study.chapters.map((c, i) => (i === idx ? linkedTo({ ...c, pgn }, originOf(c)) : c)),
-    lines: rebuildLines(study.lines, lines, idx),
+    lines: rebuildLines(study.lines, lines, idx, archivedIn(study, idx)),
   });
+  return settleArchive(next);
 }
 
 // Put the lines just built from a chapter's PGN in place of the ones it had,
-// carrying over their progress.
-export function rebuildLines(lines: Line[], built: Line[], idx: number): Line[] {
+// carrying over their progress, or that of an archived line that is back.
+export function rebuildLines(
+  lines: Line[],
+  built: Line[],
+  idx: number,
+  archived: Line[] = [],
+): Line[] {
   const old = lines.filter((l) => l.chapterIdx === idx);
   const others = lines.filter((l) => l.chapterIdx !== idx);
   const known = new Map(old.map((l) => [signature(l.moves), l]));
@@ -109,7 +142,9 @@ export function rebuildLines(lines: Line[], built: Line[], idx: number): Line[] 
       const same = known.get(sig);
       if (same) return [{ ...same, moves: l.moves }];
       // Each line is trained once, even if two chapters contain it.
-      return elsewhere.has(sig) ? [] : [shortened(l, old)];
+      if (elsewhere.has(sig)) return [];
+      const back = archived.find((x) => signature(x.moves) === sig);
+      return [back ? { ...back, moves: l.moves } : shortened(l, old)];
     }),
   ];
 }
@@ -188,5 +223,22 @@ export function forSide(study: Study, orientation: Orientation): Study | null {
       const sig = signature(l.moves);
       return !seen.has(sig) && seen.add(sig);
     });
-  return lines.length ? { ...study, orientation, lines, weightsVersion: undefined } : null;
+  if (lines.length === 0) return null;
+  const reset = ({ id, chapterIdx, moves }: Line): Line => ({
+    id,
+    chapterIdx,
+    moves,
+    attempts: 0,
+    misses: 0,
+    sched: newSchedule(),
+    lineTimes: [],
+    moveTimes: {},
+  });
+  return {
+    ...study,
+    orientation,
+    lines,
+    ...(study.archived ? { archived: study.archived.map(reset) } : {}),
+    weightsVersion: undefined,
+  };
 }

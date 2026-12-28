@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { addPgn } from "../addToRepertoire";
+import { archivedIn } from "../chapterEdit";
 import { StudyUpdate } from "../components/StudyUpdate";
 import { SpeedChips, TargetPicker, useTarget } from "../components/TargetPicker";
 import { Segmented, toast } from "../components/ui";
@@ -319,7 +320,15 @@ function Manage({ studies, actions }: Omit<Props, "path" | "onDone">) {
                     <button
                       className="link danger small"
                       onClick={() =>
-                        confirm(t("import.deleteConfirm", { name: ch.name })) &&
+                        confirm(
+                          [
+                            t("import.deleteConfirm", { name: ch.name }),
+                            archivedIn(s, i).length > 0 &&
+                              t("archive.goesToo", { n: archivedIn(s, i).length }),
+                          ]
+                            .filter(Boolean)
+                            .join("\n\n"),
+                        ) &&
                         actions.removeChapter(s.id, i)
                       }
                     >

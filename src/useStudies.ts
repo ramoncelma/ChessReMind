@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { nowSrs } from "./clock";
 import type { CachedEval } from "./engineCache";
 import { dropChapter, editChapter, forSide, replaceTree, type Edit, type EditError } from "./chapterEdit";
-import { chapterAt, removeLines, type Doomed } from "./cleanup";
+import { deleteArchived, restoreLines } from "./archive";
+import { chapterAt, removeLines, type Doomed, type RemoveOptions } from "./cleanup";
 import { mergeTrees, parsePgn } from "./pgnTree";
 import { getSettings, useSettings, type Speed } from "./settings";
 import { shuffled, positionKey } from "./chessUtil";
@@ -122,9 +123,11 @@ export function useStudies() {
       removeChapter: (id: string, idx: number) =>
         patchChapter(id, idx, dropChapter),
 
-      // From "Review": see `removeLines`.
-      removeLines: (id: string, doomed: Doomed[], onlyRepeated: boolean) =>
-        patch(id, (s) => removeLines(s, doomed, onlyRepeated)?.study ?? s),
+      // Delete or archive lines: see `removeLines`.
+      removeLines: (id: string, doomed: Doomed[], how: RemoveOptions) =>
+        patch(id, (s) => removeLines(s, doomed, how)?.study ?? s),
+      restoreLines: (id: string, ids: string[]) => patch(id, (s) => restoreLines(s, ids)),
+      deleteArchived: (id: string, ids: string[]) => patch(id, (s) => deleteArchived(s, ids)),
 
       // After practising it: its moves and its chapter stay as they are.
       updateLine: (id: string, line: Line) =>

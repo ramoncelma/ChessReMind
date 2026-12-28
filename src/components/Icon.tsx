@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 
 const PATHS = {
+  archive: (
+    <>
+      <rect x="3" y="4" width="18" height="5" rx="1.2" />
+      <path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4" />
+    </>
+  ),
   eye: (
     <>
       <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />

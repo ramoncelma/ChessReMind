@@ -1,4 +1,5 @@
 import { chapterLines, dropChapter, removeLine, replaceTree } from "./chapterEdit";
+import { archivedCopy } from "./archive";
 import { normSan, positionKey, scoreToCp, type Score } from "./chessUtil";
 import { parsePgn, type PgnNode, type PgnTree } from "./pgnTree";
 import type { Chapter, Line, Study } from "./types";
@@ -145,12 +146,16 @@ const hasPath = (nodes: PgnNode[], [san, ...rest]: string[]): boolean =>
   nodes.some((n) => n.san === san && (rest.length === 0 || hasPath(n.children, rest)));
 
 // Delete these lines: only the moves that no other line needs. A chapter left without lines
-// goes too. With `onlyRepeated`, a line that no other chapter has any more is kept. Null if
-// nothing would be left of the repertoire.
+// goes too, unless it has archived ones. Null if nothing would be left of the repertoire.
+export interface RemoveOptions {
+  onlyRepeated?: boolean; // keep a line that no other chapter has any more
+  archive?: boolean; // set them aside instead of deleting them
+}
+
 export function removeLines(
   study: Study,
   doomed: Doomed[],
-  onlyRepeated = false,
+  { onlyRepeated, archive }: RemoveOptions = {},
 ): { study: Study; emptied: string[] } | null {
   const trees = study.chapters.map((c): PgnTree | null => {
     try {
@@ -160,6 +165,7 @@ export function removeLines(
     }
   });
   const changed = new Set<number>();
+  const gone: { sans: string[]; idx: number }[] = [];
   for (const { sans, from } of doomed) {
     const at = from ? [chapterAt(study, from.idx, from.chapter)] : [...trees.keys()];
     for (const idx of at) {
@@ -171,17 +177,20 @@ export function removeLines(
       if (next === tree) continue;
       trees[idx] = next;
       changed.add(idx);
+      gone.push({ sans, idx });
     }
   }
 
   let next = study;
   const emptied: number[] = [];
   for (const idx of changed) {
-    const edited = replaceTree(next, idx, trees[idx]!);
+    const edited = replaceTree(next, idx, trees[idx]!, archive || undefined);
     if (edited) next = edited;
     else emptied.push(idx);
   }
   if (emptied.length === study.chapters.length) return null;
+  if (archive)
+    for (const { sans, idx } of gone) next = archivedCopy(study, next, sans, idx);
   for (const idx of emptied.sort((a, b) => b - a)) next = dropChapter(next, idx);
   return { study: next, emptied: emptied.reverse().map((i) => study.chapters[i].name) };
 }

@@ -1,4 +1,4 @@
-import { keepElsewhere, rebuildLines } from "./chapterEdit";
+import { archivedIn, keepElsewhere, rebuildLines, settleArchive } from "./chapterEdit";
 import { linkedTo, originOf, type LichessStudy, type StudyChapter } from "./lichessStudy";
 import { mergePgn } from "./merge";
 import { buildLines } from "./pgn";
@@ -18,9 +18,11 @@ function merged(chapter: Chapter, theirs: StudyChapter, study: Study) {
   const origin = originOf(theirs);
   if (!base || !origin || theirs.problem) return null;
   try {
-    const pgn = mergePgn(chapter.pgn, theirs.pgn, base.pgn, study.orientation, chapter.name);
+    // With everything archived there's nothing to add back.
+    const mayBeEmpty = archivedIn(study, study.chapters.indexOf(chapter)).length > 0;
+    const pgn = mergePgn(chapter.pgn, theirs.pgn, base.pgn, study.orientation, chapter.name, mayBeEmpty);
     const lines = buildLines(pgn, study.orientation);
-    return lines.length ? { chapter: linkedTo({ name: chapter.name, pgn }, origin), lines } : null;
+    return lines.length || mayBeEmpty ? { chapter: linkedTo({ name: chapter.name, pgn }, origin), lines } : null;
   } catch {
     return null;
   }
@@ -126,6 +128,7 @@ export function updateFromStudy(study: Study, sources: StudyChapter[], now = Dat
           next.lines,
           r.lines.map((l) => ({ ...l, chapterIdx: idx })),
           idx,
+          archivedIn(next, idx),
         ),
       };
     });
@@ -141,7 +144,7 @@ export function updateFromStudy(study: Study, sources: StudyChapter[], now = Dat
       ],
     };
   }
-  return next === study ? study : keepProgress(study, next, now);
+  return next === study ? study : settleArchive(keepProgress(study, next, now));
 }
 
 function keepProgress(before: Study, after: Study, now: number): Study {

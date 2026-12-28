@@ -73,6 +73,10 @@ export interface Study {
   categories: Speed[]; // game modes this repertoire is for
   createdAt: number;
   lines: Line[];
+  // Lines set aside, with their progress: they are neither in `lines` nor in the chapter's
+  // PGN, so nothing else sees them. See `archive.ts`. Undefined = never used, which isn't
+  // the same as empty: an older version of the app on another device drops this field.
+  archived?: Line[];
   // Bumped whenever the weight algorithm or data source changes, so older
   // computed weights can be detected and refreshed automatically.
   weightsVersion?: number;

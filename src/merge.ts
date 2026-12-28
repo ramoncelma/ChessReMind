@@ -1,4 +1,4 @@
-import { forSide, rebuildLines } from "./chapterEdit";
+import { archivedIn, forSide, rebuildLines, settleArchive } from "./chapterEdit";
 import { linkedTo, originOf } from "./lichessStudy";
 import { buildLines } from "./pgn";
 import { mergeTrees, parsePgn, treeToPgn, type PgnNode } from "./pgnTree";
@@ -86,6 +86,7 @@ export function mergePgn(
   base: string | undefined,
   side: Orientation,
   name: string,
+  mayBeEmpty = false, // its lines may all be archived
 ): string {
   if (a === b || b === base) return a;
   if (a === base) return b;
@@ -97,7 +98,7 @@ export function mergePgn(
       name,
     );
     // Each side deleted what the other kept: better too much than nothing.
-    return buildLines(merged, side).length > 0
+    return mayBeEmpty || buildLines(merged, side).length > 0
       ? merged
       : treeToPgn(mergeTrees(ta, tb), name);
   } catch {
@@ -111,9 +112,9 @@ export function mergePgn(
 // with the same moves, else with lines in common, else with the same name.
 function matchChapters(from: Study, to: Study): number[] {
   const out = from.chapters.map(() => -1);
-  const home = new Map(to.lines.map((l) => [l.id, l.chapterIdx]));
+  const home = new Map([...(to.archived ?? []), ...to.lines].map((l) => [l.id, l.chapterIdx]));
   const shares = from.chapters.map(() => new Set<number>());
-  for (const l of from.lines) {
+  for (const l of [...(from.archived ?? []), ...from.lines]) {
     const there = home.get(l.id);
     if (there !== undefined) shares[l.chapterIdx]?.add(there);
   }
@@ -187,7 +188,7 @@ function mergeStudy(a: Study, b: Study, base?: Study): Study {
     }
     const other = b.chapters[j];
     const name = pick(ch.name, other.name, old?.name);
-    const pgn = mergePgn(ch.pgn, other.pgn, old?.pgn, a.orientation, name);
+    const pgn = mergePgn(ch.pgn, other.pgn, old?.pgn, a.orientation, name, archivedIn(a, i).length + archivedIn(b, j).length > 0);
     const [oa, ob] = [originOf(ch), originOf(other)];
     const origin = oa && ob ? pick(oa, ob, old && originOf(old)) : (oa ?? ob);
     toA[i] = toB[j] = chapters.push(linkedTo({ name, pgn }, origin)) - 1;
@@ -227,14 +228,45 @@ function mergeStudy(a: Study, b: Study, base?: Study): Study {
       // unreadable PGN: keep the lines both had
     }
   }
-  return {
+  const archived = mergeArchived(a, b, base, toA, toB);
+  return settleArchive({
     ...b,
     ...a,
     name: pick(a.name, b.name, base?.name),
     categories: pick(a.categories, b.categories, base?.categories),
     chapters,
     lines: all,
+    ...(archived ? { archived } : {}),
+  });
+}
+
+// What each side archived, less what the other took out of the archive.
+function mergeArchived(
+  a: Study,
+  b: Study,
+  base: Study | undefined,
+  toA: number[],
+  toB: number[],
+): Line[] | undefined {
+  if (!a.archived && !b.archived) return undefined;
+  const old = new Set(base?.archived?.map((l) => l.id));
+  const out = new Map<string, Line>();
+  const add = (from: Study, other: Study, to: number[]) => {
+    const theirs = other.archived && new Set(other.archived.map((l) => l.id));
+    const live = new Map(other.lines.map((l) => [l.id, l]));
+    for (const l of from.archived ?? []) {
+      const chapterIdx = to[l.chapterIdx] ?? -1;
+      // Without the field, it comes from an older version, which can't have taken it out.
+      const taken = theirs && !theirs.has(l.id) && old.has(l.id);
+      const key = `${chapterIdx}|${lineSig(l)}`;
+      if (chapterIdx < 0 || taken || out.has(key)) continue;
+      const played = live.get(l.id); // practised there before it knew
+      out.set(key, { ...(played ? moreRecent(l, played) : l), moves: l.moves, chapterIdx });
+    }
   };
+  add(a, b, toA);
+  add(b, a, toB);
+  return [...out.values()];
 }
 
 export function mergeStudies(a: Study[], b: Study[], base: Study[] = []): Study[] {

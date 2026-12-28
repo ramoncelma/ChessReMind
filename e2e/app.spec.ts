@@ -504,6 +504,56 @@ test("conflicting, bad and repeated lines are found and deleted", async ({ page 
   await expect(page.locator(".chapter-row")).toHaveText([/^Copy/, /^Sicilian/]);
 });
 
+test("a line is archived and restored, even the last one of a chapter", async ({ page }) => {
+  await importPgn(page);
+  await page.goto("./#read");
+  await page.getByRole("button", { name: /all lines|chapter/i }).first().click();
+  const rows = page.locator(".list:not(.archive .list) > .line-row");
+  await expect(rows.first()).toBeVisible();
+  const total = await rows.count();
+  expect(total).toBeGreaterThan(1);
+  for (let left = total; left > 0; left--) {
+    if (left === total) {
+      await rows.first().locator(".line-open").click(); // from the line itself
+      await page.getByRole("button", { name: "Archive this line" }).click();
+    } else await rows.first().getByRole("button", { name: "Archive this line" }).click();
+    await expect(rows).toHaveCount(left - 1);
+  }
+  const archive = page.getByText(`Archived lines (${total})`);
+  await expect(archive).toBeVisible();
+  // Nothing else breaks with an empty chapter, and it's still there after loading again.
+  const address = page.url();
+  // Saving takes a moment, and the page is about to be closed at once.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise((done) => {
+            const open = indexedDB.open("keyval-store");
+            open.onsuccess = () => {
+              const get = open.result.transaction("keyval").objectStore("keyval").get("chessmemo.studies");
+              get.onsuccess = () => done(get.result[0].archived?.length);
+            };
+          }),
+      ),
+    )
+    .toBe(total);
+  for (const s of ["dashboard", "practice", "explorer", "repertoire/review", "repertoire/review/bad", "repertoire/review/repeated", "settings/data"]) {
+    await page.goto("about:blank");
+    await page.goto(`./#${s}`);
+    await expect(page.locator("main .page:not(.muted)")).toBeVisible();
+    await expect(page.getByText("Something went wrong")).toHaveCount(0);
+  }
+  await page.goto(address);
+  await archive.click();
+  await page.getByRole("button", { name: "Restore", exact: true }).first().click();
+  await expect(rows).toHaveCount(1);
+  if (total > 2) await page.getByRole("button", { name: /^Restore all/ }).click();
+  else await page.getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(rows).toHaveCount(total);
+  await expect(page.getByText(/Archived lines/)).toHaveCount(0);
+});
+
 test("every screen opens, at the narrowest width, without errors", async ({ page }) => {
   await importPgn(page);
   await page.setViewportSize({ width: 340, height: 640 });

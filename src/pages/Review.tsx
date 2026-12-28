@@ -78,20 +78,48 @@ interface ViewProps {
   actions: StudyActions;
 }
 
-function useDelete(actions: StudyActions) {
+// The two ways to be rid of some lines. Only deleting asks first: the archive can be undone.
+function Remove({
+  study,
+  doomed,
+  actions,
+  onlyRepeated,
+  label,
+}: {
+  study: Study;
+  doomed: Doomed[];
+  actions: StudyActions;
+  onlyRepeated?: boolean;
+  label?: { archive: string; remove: string };
+}) {
   const t = useT();
-  return (study: Study, doomed: Doomed[], onlyRepeated = false) => {
-    const out = removeLines(study, doomed, onlyRepeated);
+  const n = doomed.length;
+  const archive = () => {
+    actions.removeLines(study.id, doomed, { onlyRepeated, archive: true });
+    toast(t("archive.done", { n }));
+  };
+  const remove = () => {
+    const out = removeLines(study, doomed, { onlyRepeated });
     if (!out) return toast(t("review.nothingLeft"));
     const ask = [
-      t(onlyRepeated ? "review.confirmRepeated" : "review.confirm", { n: doomed.length }),
+      t(onlyRepeated ? "review.confirmRepeated" : "review.confirm", { n }),
       out.emptied.length > 0 &&
         t("review.confirmChapters", { n: out.emptied.length, names: out.emptied.join(", ") }),
     ];
     if (!confirm(ask.filter(Boolean).join("\n\n"))) return;
-    actions.removeLines(study.id, doomed, onlyRepeated);
-    toast(t("review.deleted", { n: doomed.length }));
+    actions.removeLines(study.id, doomed, { onlyRepeated });
+    toast(t("review.deleted", { n }));
   };
+  return (
+    <span className="review-actions">
+      <button className="small" onClick={archive}>
+        {label?.archive ?? t("review.archive", { n })}
+      </button>
+      <button className="small danger" onClick={remove}>
+        {label?.remove ?? t("review.delete", { n })}
+      </button>
+    </span>
+  );
 }
 
 const sansOf = (l: Line) => l.moves.map((m) => m.san);
@@ -182,7 +210,6 @@ function LineLinks({ study, lines, ply }: { study: Study; lines: Line[]; ply: nu
 function Conflicts({ studies, actions }: ViewProps) {
   const t = useT();
   const san = useSan();
-  const remove = useDelete(actions);
   useScores();
   const found = useMemo(() => studies.map((s) => ({ s, items: findConflicts(s) })), [studies]);
   return (
@@ -203,9 +230,7 @@ function Conflicts({ studies, actions }: ViewProps) {
                         <strong>{moveLabel(c.before.length, san(o.san))}</strong>
                         {score && <span className="muted small"> · SF {formatScore(score)}</span>}
                       </span>
-                      <button className="small danger" onClick={() => remove(s, whole(o.lines))}>
-                        {t("review.delete", { n: o.lines.length })}
-                      </button>
+                      <Remove study={s} doomed={whole(o.lines)} actions={actions} />
                     </div>
                     <LineLinks study={s} lines={o.lines} ply={c.before.length} />
                   </div>
@@ -237,7 +262,6 @@ const GIVE_UP = 5; // failures in a row
 function BadLines({ studies, actions }: ViewProps) {
   const t = useT();
   const san = useSan();
-  const remove = useDelete(actions);
   const ready = useScores();
   const { badLineCp } = useSettings();
   const [scored, setScored] = useState(0);
@@ -347,9 +371,7 @@ function BadLines({ studies, actions }: ViewProps) {
                 <Better bad={b} />
               </Position>
               <LineLinks study={s} lines={b.lines} ply={b.before.length} />
-              <button className="small danger" onClick={() => remove(s, whole(b.lines))}>
-                {t("review.delete", { n: b.lines.length })}
-              </button>
+              <Remove study={s} doomed={whole(b.lines)} actions={actions} />
             </li>
           )}
         </Findings>
@@ -392,7 +414,6 @@ function Better({ bad }: { bad: BadMove }) {
 function RepeatedLines({ studies, actions }: ViewProps) {
   const t = useT();
   const san = useSan();
-  const remove = useDelete(actions);
   const found = useMemo(() => studies.map((s) => ({ s, items: findRepeated(s) })), [studies]);
   const copy = (s: Study, r: Repeated, idx: number): Doomed => ({
     sans: r.sans,
@@ -414,9 +435,16 @@ function RepeatedLines({ studies, actions }: ViewProps) {
             items={items}
             action={
               spare.length > 1 && (
-                <button className="danger" onClick={() => remove(s, spare, true)}>
-                  {t("review.deleteRepeated", { n: spare.length })}
-                </button>
+                <Remove
+                  study={s}
+                  doomed={spare}
+                  actions={actions}
+                  onlyRepeated
+                  label={{
+                    archive: t("review.archiveRepeated", { n: spare.length }),
+                    remove: t("review.deleteRepeated", { n: spare.length }),
+                  }}
+                />
               )
             }
           >
@@ -434,9 +462,13 @@ function RepeatedLines({ studies, actions }: ViewProps) {
                 {r.chapters.map((idx) => (
                   <div key={idx} className="row wrap review-option">
                     <span>{s.chapters[idx].name}</span>
-                    <button className="small danger" onClick={() => remove(s, [copy(s, r, idx)], true)}>
-                      {t("review.deleteHere")}
-                    </button>
+                    <Remove
+                      study={s}
+                      doomed={[copy(s, r, idx)]}
+                      actions={actions}
+                      onlyRepeated
+                      label={{ archive: t("review.archiveHere"), remove: t("review.deleteHere") }}
+                    />
                   </div>
                 ))}
               </li>

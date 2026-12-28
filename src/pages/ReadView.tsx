@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { removeFrom, removeLine, setNote, type EditError } from "../chapterEdit";
+import { removeLines } from "../cleanup";
+import { archivedIn, chapterLines, removeFrom, removeLine, setNote, type EditError } from "../chapterEdit";
 import { Board } from "../components/Board";
 import { chapterChoice, ChapterLines } from "../components/ChapterLines";
 import { EnginePanel, useEngine } from "../components/EnginePanel";
@@ -9,6 +10,7 @@ import { MoveTree } from "../components/MoveTree";
 import { PositionInfo } from "../components/PositionInfo";
 import { BackButton, LevelBadge, toast } from "../components/ui";
 import { EvalTag, WeightTags } from "../components/WeightTags";
+import { numberedMoves } from "../chessUtil";
 import { formatUntil, useSan, useT, type TFn } from "../i18n";
 import { lichessAnalysisUrl } from "../lichess";
 import { parsePgn, type PgnNode } from "../pgnTree";
@@ -56,6 +58,7 @@ export default function ReadView(props: Props) {
 
   return (
     <ChapterLines
+      below={(idx) => <Archive study={study} chapterIdx={idx} actions={actions} />}
       study={study}
       mode={t("read.title")}
       choice={choice}
@@ -102,6 +105,16 @@ export default function ReadView(props: Props) {
               >
                 <Icon name={l.paused ? "play" : "pause"} size={18} />
               </button>
+              {!inDemo() && (
+                <button
+                  className="link icon-only"
+                  aria-label={t("archive.line")}
+                  title={t("archive.line")}
+                  onClick={() => archiveLine(t, study, l, actions)}
+                >
+                  <Icon name="archive" size={18} />
+                </button>
+              )}
               {!l.paused && (
                 <button
                   className={due ? "primary small" : "again small"}
@@ -120,11 +133,80 @@ export default function ReadView(props: Props) {
 
 // --- Board + position data + navigation, shared by both readers --------------------
 
+// Out of the repertoire, into its chapter's archive. It goes on in another chapter that has it.
+function archiveLine(t: TFn, study: Study, line: Line, actions: StudyActions) {
+  const { chapterIdx: idx, moves } = line;
+  const sans = moves.map((m) => m.san);
+  const doomed = [{ sans, from: { idx, chapter: study.chapters[idx] } }];
+  if (!removeLines(study, doomed, { archive: true })?.study.archived)
+    return toast(t("import.errInvalid"));
+  actions.removeLines(study.id, doomed, { archive: true });
+  const other = study.chapters.find(
+    (c, i) =>
+      i !== idx &&
+      chapterLines(c, study.orientation).some(
+        (l) => l.moves.map((m) => m.san).join() === sans.join(),
+      ),
+  );
+  toast(other ? t("archive.elsewhere", { chapter: other.name }) : t("archive.done", { n: 1 }));
+}
+
+function Archive({
+  study,
+  chapterIdx,
+  actions,
+}: {
+  study: Study;
+  chapterIdx: number;
+  actions: StudyActions;
+}) {
+  const t = useT();
+  const san = useSan();
+  const lines = archivedIn(study, chapterIdx);
+  if (lines.length === 0) return null;
+  const restore = (some: Line[]) => {
+    actions.restoreLines(study.id, some.map((l) => l.id));
+    toast(t("archive.restored", { n: some.length }));
+  };
+  return (
+    <details className="archive">
+      <summary>{t("archive.title", { n: lines.length })}</summary>
+      <p className="muted small">{t("archive.help")}</p>
+      {lines.length > 1 && (
+        <button onClick={() => restore(lines)}>{t("archive.restoreAll", { n: lines.length })}</button>
+      )}
+      <ul className="list">
+        {lines.map((l) => (
+          <li key={l.id} className="line-row">
+            <span className="grow">{numberedMoves(l.moves.map((m) => san(m.san)))}</span>
+            <div className="line-status">
+              <LevelBadge level={l.sched.level} />
+              <button className="small" onClick={() => restore([l])}>
+                {t("archive.restore")}
+              </button>
+              <button
+                className="link danger small"
+                onClick={() =>
+                  confirm(t("review.confirm", { n: 1 })) &&
+                  actions.deleteArchived(study.id, [l.id])
+                }
+              >
+                {t("common.delete")}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function Reader({
   study,
   chapterIdx,
   actions,
   remove,
+  archive,
   title,
   path,
   startFen,
@@ -141,6 +223,7 @@ function Reader({
   chapterIdx: number;
   actions: StudyActions;
   remove?: { label: string; run: () => void };
+  archive?: () => void;
   title: string;
   path: (LineMove | PgnNode)[];
   startFen: string;
@@ -237,6 +320,11 @@ function Reader({
             lastMove={last}
           />
           <EnginePanel value={engine.value} analyse={engine.analyse} />
+          {archive && !inDemo() && (
+            <button className="link small" onClick={archive}>
+              {t("archive.line")}
+            </button>
+          )}
           {remove && !inDemo() && (
             <button className="link danger small" onClick={remove.run}>
               {remove.label}
@@ -428,6 +516,10 @@ function LineReader({
     <Reader
       chapterIdx={line.chapterIdx}
       actions={actions}
+      archive={() => {
+        archiveLine(t, study, line, actions);
+        onBack();
+      }}
       remove={{ label: t("edit.removeLine"), run: remove }}
       study={study}
       title={study.chapters[line.chapterIdx]?.name ?? ""}

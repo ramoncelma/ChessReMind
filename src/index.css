@@ -2167,3 +2167,11 @@ button.no { color: var(--bad); border-color: var(--bad); }
     width: 100%;
   }
 }
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.archive > :not(summary) {
+  margin-top: 10px;
+}

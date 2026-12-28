@@ -87,7 +87,11 @@ export async function packStudies(studies: Study[]): Promise<object[]> {
       if (i % 25 === 24) await new Promise((r) => setTimeout(r));
       lines.push({ ...l, ...packMoves(l.moves) });
     }
-    out.push({ ...s, lines });
+    out.push({
+      ...s,
+      lines,
+      ...(s.archived ? { archived: s.archived.map((l) => ({ ...l, ...packMoves(l.moves) })) } : {}),
+    });
   }
   return out;
 }

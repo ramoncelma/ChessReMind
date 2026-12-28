@@ -152,6 +152,13 @@ export function sanitizeStudies(raw: unknown): Study[] {
         : [...SPEEDS],
       createdAt: num(s.createdAt) ?? 0,
       lines,
+      ...(Array.isArray(s.archived)
+        ? {
+            archived: s.archived
+              .map((l) => line(l, chapters.length))
+              .filter((l): l is Line => l !== null),
+          }
+        : {}),
       weightsVersion: num(s.weightsVersion),
       lichessFiltersSignature: str(s.lichessFiltersSignature) || undefined,
     });

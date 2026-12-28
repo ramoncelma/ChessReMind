@@ -46,7 +46,7 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
   a move and what follows. Other lines keep their progress; a line cut short takes that of
   the weakest line it was part of. A chapter keeps at least one line.
 - R11. "Repertoire → Review" (owner decision) finds three kinds of lines, in one repertoire or
-  in all of them, each with a button to delete them after a warning. Repertoires aren't
+  in all of them, each with a button to archive them (R12) and another to delete them after a warning. Repertoires aren't
   compared with each other.
   - Conflicting: different moves of the user's in one position, in any chapter or move order.
   - Bad: a move of the user's after which Stockfish gives -1 or less with White, +1 or more
@@ -55,6 +55,10 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
   - Repeated: a line in several chapters, or whole inside a longer one. Its progress goes on
     in the chapter that keeps it. The last copy is never deleted from here.
   A chapter left without lines is deleted too, and the warning names it.
+- R12. Lines can be archived (owner decision), one by one in Read or from Review. Unlike a
+  paused line, an archived one is as if it didn't exist: no practice, statistics, coverage,
+  explorer or real games. Each chapter lists its own at the end, in Read, to restore them with
+  their notes and progress or delete them. A chapter may be left with only archived lines.
 
 ### Practice
 
