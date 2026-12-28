@@ -20,6 +20,7 @@ import { isNew } from "../srs";
 import type { Study } from "../types";
 import type { StudyActions } from "../useStudies";
 import { ManualBuilder } from "./ManualBuilder";
+import { Review } from "./Review";
 
 interface Props {
   studies: Study[];
@@ -28,7 +29,7 @@ interface Props {
   onDone: () => void;
 }
 
-const MODES = ["import", "create", "manage"] as const;
+const MODES = ["import", "create", "manage", "review"] as const;
 
 export default function Repertoire({ studies, path, actions, onDone }: Props) {
   const t = useT();
@@ -36,7 +37,7 @@ export default function Repertoire({ studies, path, actions, onDone }: Props) {
   return (
     <div className="page">
       <h2>{t("repertoire.title")}</h2>
-      <div className="scroll-x">
+      <div className="seg-pairs">
         <Segmented
           value={mode}
           options={MODES.map((m) => ({ value: m, label: t(`repertoire.${m}Tab`) }))}
@@ -46,6 +47,7 @@ export default function Repertoire({ studies, path, actions, onDone }: Props) {
       {mode === "import" && <Import {...{ studies, actions, onDone }} />}
       {mode === "create" && <ManualBuilder {...{ studies, actions, onDone }} />}
       {mode === "manage" && <Manage {...{ studies, actions }} />}
+      {mode === "review" && <Review {...{ studies, actions }} path={path.slice(1)} />}
     </div>
   );
 }

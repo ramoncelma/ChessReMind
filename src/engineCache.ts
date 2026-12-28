@@ -39,6 +39,12 @@ export const clearEngineCache = () => cache.clear();
 
 const view = (e: EvalEntry): CachedEval => ({ ...e, notCached: !!e.notCached });
 
+// What's already known, without asking. Undefined if there's no score.
+export function peekEval(fen: string): CachedEval | undefined {
+  const known = cache.peek(positionKey(fen));
+  return known && !known.notCached ? view(known) : undefined;
+}
+
 interface LookupOptions {
   priority?: Priority;
   signal?: AbortSignal;

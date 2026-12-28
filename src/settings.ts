@@ -144,6 +144,7 @@ export interface Settings {
   lineOrder: LineOrder;
   forgiveIfEngineEquivalent: boolean;
   forgiveCpTolerance: number; // centipawns; 20 = 0.2 pawns
+  badLineCp: number; // centipawns against the user that make a line bad; see `cleanup.ts`
   coverageThreshold: number; // "1 in N" — lines rarer than this are eligible
                               // for the "Exclude rarer" action.
   maxMemorizationDepth: number; // plies; misses on plies >= this don't
@@ -194,6 +195,7 @@ const DEFAULTS: Settings = {
   lineOrder: "moves",
   forgiveIfEngineEquivalent: false,
   forgiveCpTolerance: 20,
+  badLineCp: 100,
   coverageThreshold: 200,
   maxMemorizationDepth: 30,
   mastersSinceYear: null,
@@ -318,6 +320,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     lineOrder: oneOf<LineOrder>(r.lineOrder, ["moves", "likely"], d.lineOrder),
     forgiveIfEngineEquivalent: bool(r.forgiveIfEngineEquivalent, false),
     forgiveCpTolerance: num(r.forgiveCpTolerance, d.forgiveCpTolerance, 1, 500),
+    badLineCp: num(r.badLineCp, d.badLineCp, 10, 1000),
     coverageThreshold: num(r.coverageThreshold, d.coverageThreshold, 2, 100_000),
     maxMemorizationDepth: num(
       r.maxMemorizationDepth,

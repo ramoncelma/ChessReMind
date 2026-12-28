@@ -452,12 +452,65 @@ test("sync: changes on two devices are combined, not overwritten", async ({ page
   await other.close();
 });
 
+test("conflicting, bad and repeated lines are found and deleted", async ({ page }) => {
+  // White is lost after 2. Qh5, better after 2. Nf3, and level elsewhere.
+  await page.route("https://lichess.org/api/cloud-eval?*", (route) => {
+    const q = new URL(route.request().url()).searchParams;
+    const fen = q.get("fen")!;
+    const bad = fen.includes("/4p2Q/");
+    return route.fulfill({
+      json: { fen, depth: 40, pvs: [{ moves: fen.includes("RNBQKBNR w KQkq") ? "g1f3" : "", cp: bad ? -170 : 20 }] },
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  const chapter = (name: string, moves: string) => `[Event "${name}"]\n\n${moves} *`;
+  await importPgn(
+    page,
+    [
+      chapter("Main", "1. e4 e5 2. Nf3 (2. Qh5 Nc6) 2... Nc6"),
+      chapter("Copy", "1. e4 e5 2. Nf3 Nc6 3. Bb5"),
+      chapter("Sicilian", "1. e4 c5 2. Nf3"),
+      chapter("Sicilian again", "1. e4 c5 2. Nf3"),
+    ].join("\n\n"),
+    "Mixed",
+  );
+  const asked: string[] = [];
+  page.on("dialog", (d) => {
+    asked.push(d.message());
+    void d.accept();
+  });
+  await page.goto("./#repertoire/manage");
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  const cards = page.locator("main .study-card");
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("2. Nf3");
+  await expect(cards).toContainText("2. Qh5");
+
+  await page.getByRole("button", { name: "Bad", exact: true }).click();
+  await page.getByRole("button", { name: /^Analyse \d+ positions/ }).click();
+  await expect(cards).toContainText("−1.70");
+  await expect(cards).toContainText("Better: 2. Nf3");
+  await page.getByRole("button", { name: "Delete 1 line" }).click();
+  await expect(page.getByText("No bad lines")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Conflicting", exact: true }).click();
+  await expect(page.getByText("No conflicts")).toBeVisible();
+
+  await page.getByRole("button", { name: "Repeated", exact: true }).click();
+  await expect(cards).toHaveCount(2);
+  await page.getByRole("button", { name: "Delete the 2 spare lines" }).click();
+  await expect(page.getByText("No repeated lines")).toBeVisible();
+  expect(asked[1]).toContain("Main, Sicilian again");
+  await page.goto("./#repertoire/manage");
+  await expect(page.locator(".chapter-row")).toHaveText([/^Copy/, /^Sicilian/]);
+});
+
 test("every screen opens, at the narrowest width, without errors", async ({ page }) => {
   await importPgn(page);
   await page.setViewportSize({ width: 340, height: 640 });
   const screens = [
     "dashboard", "practice", "read", "explorer", "realgames", "realgames/add", "realgames/fix",
     "games", "games/guess", "repertoire", "repertoire/create", "repertoire/manage",
+    "repertoire/review", "repertoire/review/bad/unknown", "repertoire/review/repeated",
     ...["appearance", "practice", "method", "data", "sync", "about"].map((s) => `settings/${s}`),
     "read/unknown/9/x", "practice/unknown", "explorer/unknown/Ke9", "explorer/unknown/7/e4", "games/toString", "drill",
   ];

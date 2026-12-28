@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { formatScore } from "../../chessUtil";
 import { Segmented, Toggle } from "../../components/ui";
 import { useT } from "../../i18n";
 import { daysToSeeAll } from "../../plan";
@@ -83,7 +84,7 @@ export function Preferences({ actions }: { actions: StudyActions }) {
   const s = useSettings();
   const range = (
     label: string,
-    key: "opponentDelayMs" | "forgiveCpTolerance" | "maxMemorizationDepth",
+    key: "opponentDelayMs" | "forgiveCpTolerance" | "badLineCp" | "maxMemorizationDepth",
     min: number,
     max: number,
     step: number,
@@ -152,6 +153,15 @@ export function Preferences({ actions }: { actions: StudyActions }) {
       />
       <Row title={t("pref.tolerance", { pawns })} help={t("pref.toleranceHelp")}>
         {range(t("pref.tolerance", { pawns }), "forgiveCpTolerance", 5, 100, 5)}
+      </Row>
+      <Row
+        title={t("pref.badLine", {
+          white: formatScore({ cp: -s.badLineCp }),
+          black: formatScore({ cp: s.badLineCp }),
+        })}
+        help={t("pref.badLineHelp")}
+      >
+        {range(t("pref.badLineHelp"), "badLineCp", 30, 300, 10)}
       </Row>
       <Row
         title={t("pref.depth", {

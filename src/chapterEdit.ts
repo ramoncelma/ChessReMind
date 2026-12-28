@@ -1,7 +1,7 @@
 import { linkedTo, originOf } from "./lichessStudy";
 import { buildLines } from "./pgn";
 import { parsePgn, treeToPgn, type PgnNode, type PgnTree } from "./pgnTree";
-import type { Line, Orientation, Study } from "./types";
+import type { Chapter, Line, Orientation, Study } from "./types";
 
 // Changes to a chapter's moves and notes. The PGN is rewritten and the lines are
 // derived from it again; those that still exist keep their progress.
@@ -32,18 +32,67 @@ function shortened(line: Line, old: Line[]): Line {
   };
 }
 
+const built = new WeakMap<Chapter, Map<Orientation, Line[]>>();
+
+// The lines a chapter's PGN has, whether they are trained there or in another chapter that
+// has them too. None if it can't be read.
+export function chapterLines(chapter: Chapter, side: Orientation): Line[] {
+  const known = built.get(chapter) ?? new Map<Orientation, Line[]>();
+  built.set(chapter, known);
+  let lines = known.get(side);
+  if (!lines) {
+    try {
+      lines = buildLines(chapter.pgn, side);
+    } catch {
+      lines = [];
+    }
+    known.set(side, lines);
+  }
+  return lines;
+}
+
+// A line that several chapters have is kept in one of them. If it's gone from that one, it
+// goes on in another.
+export function keepElsewhere(before: Line[], after: Study): Study {
+  const have = new Set(after.lines.map((l) => signature(l.moves)));
+  const missing = new Map(
+    before.map((l) => [signature(l.moves), l] as const).filter(([sig]) => !have.has(sig)),
+  );
+  const moved: Line[] = [];
+  after.chapters.forEach((c, chapterIdx) => {
+    if (missing.size === 0) return;
+    for (const { moves } of chapterLines(c, after.orientation)) {
+      const sig = signature(moves);
+      const line = missing.get(sig);
+      if (line) moved.push({ ...line, moves, chapterIdx });
+      missing.delete(sig);
+    }
+  });
+  return moved.length ? { ...after, lines: [...after.lines, ...moved] } : after;
+}
+
+export function dropChapter(study: Study, idx: number): Study {
+  return keepElsewhere(study.lines, {
+    ...study,
+    chapters: study.chapters.filter((_, i) => i !== idx),
+    lines: study.lines
+      .filter((l) => l.chapterIdx !== idx)
+      .map((l) => (l.chapterIdx > idx ? { ...l, chapterIdx: l.chapterIdx - 1 } : l)),
+  });
+}
+
 // Replace a chapter's tree. Null if it would leave the chapter without lines.
 export function replaceTree(study: Study, idx: number, tree: PgnTree): Study | null {
   const chapter = study.chapters[idx];
   const pgn = treeToPgn(tree, chapter.name);
-  const built = buildLines(pgn, study.orientation, idx);
-  if (built.length === 0) return null;
+  const lines = buildLines(pgn, study.orientation, idx);
+  if (lines.length === 0) return null;
 
-  return {
+  return keepElsewhere(study.lines, {
     ...study,
     chapters: study.chapters.map((c, i) => (i === idx ? linkedTo({ ...c, pgn }, originOf(c)) : c)),
-    lines: rebuildLines(study.lines, built, idx),
-  };
+    lines: rebuildLines(study.lines, lines, idx),
+  });
 }
 
 // Put the lines just built from a chapter's PGN in place of the ones it had,
@@ -112,10 +161,12 @@ export const removeLine =
   (tree) => {
     let nodes = tree.children;
     let cut = 1;
-    sans.forEach((san, i) => {
+    for (const [i, san] of sans.entries()) {
       if (nodes.length > 1) cut = i + 1;
-      nodes = nodes.find((n) => n.san === san)?.children ?? [];
-    });
+      const next = nodes.find((n) => n.san === san);
+      if (!next) return tree; // it isn't here (any more)
+      nodes = next.children;
+    }
     // Not a leaf (any more): other lines continue from here.
     return nodes.length > 0 ? tree : removeFrom(sans.slice(0, cut))(tree);
   };

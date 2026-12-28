@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { nowSrs } from "./clock";
 import type { CachedEval } from "./engineCache";
-import { editChapter, forSide, replaceTree, type Edit, type EditError } from "./chapterEdit";
+import { dropChapter, editChapter, forSide, replaceTree, type Edit, type EditError } from "./chapterEdit";
+import { chapterAt, removeLines, type Doomed } from "./cleanup";
 import { mergeTrees, parsePgn } from "./pgnTree";
 import { getSettings, useSettings, type Speed } from "./settings";
 import { shuffled, positionKey } from "./chessUtil";
@@ -49,12 +50,7 @@ export function useStudies() {
       const seen = find(id)?.chapters[idx];
       if (!seen) return;
       patch(id, (s) => {
-        const same = (c?: Chapter) => c?.pgn === seen.pgn && c.name === seen.name;
-        const at = same(s.chapters[idx])
-          ? idx
-          : [s.chapters.findIndex(same), s.chapters.findIndex((c) => c.name === seen.name)].find(
-              (i) => i >= 0,
-            );
+        const at = chapterAt(s, idx, seen);
         return at === undefined ? s : fn(s, at);
       });
     };
@@ -124,13 +120,11 @@ export function useStudies() {
         })),
 
       removeChapter: (id: string, idx: number) =>
-        patchChapter(id, idx, (s, at) => ({
-          ...s,
-          chapters: s.chapters.filter((_, i) => i !== at),
-          lines: s.lines
-            .filter((l) => l.chapterIdx !== at)
-            .map((l) => (l.chapterIdx > at ? { ...l, chapterIdx: l.chapterIdx - 1 } : l)),
-        })),
+        patchChapter(id, idx, dropChapter),
+
+      // From "Review": see `removeLines`.
+      removeLines: (id: string, doomed: Doomed[], onlyRepeated: boolean) =>
+        patch(id, (s) => removeLines(s, doomed, onlyRepeated)?.study ?? s),
 
       // After practising it: its moves and its chapter stay as they are.
       updateLine: (id: string, line: Line) =>

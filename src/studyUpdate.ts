@@ -1,4 +1,4 @@
-import { rebuildLines } from "./chapterEdit";
+import { keepElsewhere, rebuildLines } from "./chapterEdit";
 import { linkedTo, originOf, type LichessStudy, type StudyChapter } from "./lichessStudy";
 import { mergePgn } from "./merge";
 import { buildLines } from "./pgn";
@@ -170,21 +170,5 @@ function keepProgress(before: Study, after: Study, now: number): Study {
     };
   });
 
-  // A line that several chapters have is kept in one of them. If it's gone from that one,
-  // it goes on in another.
-  const missing = new Map(gone);
-  after.chapters.forEach((c, chapterIdx) => {
-    if (missing.size === 0) return;
-    try {
-      for (const { moves } of buildLines(c.pgn, after.orientation)) {
-        const sig = moves.map((m) => m.san).join(" ");
-        const line = missing.get(sig);
-        if (line) lines.push({ ...line, moves, chapterIdx });
-        missing.delete(sig);
-      }
-    } catch {
-      // unreadable: it can't have any
-    }
-  });
-  return { ...after, lines };
+  return keepElsewhere(before.lines, { ...after, lines });
 }

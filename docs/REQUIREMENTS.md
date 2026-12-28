@@ -45,6 +45,16 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
 - R6. Edit a chapter while reading it: add or change a move's note, delete a line, or delete
   a move and what follows. Other lines keep their progress; a line cut short takes that of
   the weakest line it was part of. A chapter keeps at least one line.
+- R11. "Repertoire → Review" (owner decision) finds three kinds of lines, in one repertoire or
+  in all of them, each with a button to delete them after a warning. Repertoires aren't
+  compared with each other.
+  - Conflicting: different moves of the user's in one position, in any chapter or move order.
+  - Bad: a move of the user's after which Stockfish gives -1 or less with White, +1 or more
+    with Black; the limit is a setting. The first such move of the line counts. Positions that
+    couldn't be analysed are counted, never taken as good. It runs only when asked to.
+  - Repeated: a line in several chapters, or whole inside a longer one. Its progress goes on
+    in the chapter that keeps it. The last copy is never deleted from here.
+  A chapter left without lines is deleted too, and the warning names it.
 
 ### Practice
 

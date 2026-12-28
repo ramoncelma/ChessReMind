@@ -2136,3 +2136,34 @@ button.no { color: var(--bad); border-color: var(--bad); }
   line-height: 1;
   vertical-align: 0.1em;
 }
+.review-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+.review-head .mini-board {
+  flex: 0 0 clamp(112px, 34%, 170px);
+}
+.review-head .stack {
+  gap: 6px;
+  align-items: flex-start;
+}
+.review-option {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.review-head .link {
+  margin-left: -8px;
+}
+.review-option .row {
+  justify-content: space-between;
+}
+/* Two by two on a phone, so that none is out of sight. */
+@media (max-width: 560px) {
+  .seg-pairs .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+}
