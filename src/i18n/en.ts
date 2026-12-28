@@ -143,7 +143,7 @@ export default {
     "Go through a chapter as a tree or line by line, using the buttons or the arrow keys. For each position you see how often the last move is played, the results from there and Stockfish's score. “Best moves” asks for the engine's variations.\nYou can add or change the note on any move, delete a line, or delete a move with everything after it. The other lines keep their progress.",
   "about.explorer.h": "Explorer",
   "about.explorer.body":
-    "A free board. For each move you see whether it's in your repertoire, how many of your lines use it, how often it's played and how it scores. Positions are recognised even if you reach them in a different order.\nIn each repertoire, “See which replies you're missing” shows the opponent's moves that none of your repertoires of that colour answers, starting with the ones you'd meet most often. It says if one is a clear mistake, or if a single move takes you back to a position you already have.",
+    "A free board. For each move you see whether it's in your repertoire, how many of your lines use it, how often it's played and how it scores. Positions are recognised even if you reach them in a different order. You can look at a whole repertoire or at one chapter; from a chapter, it opens on that one.\nIn each repertoire, “See which replies you're missing” shows the opponent's moves that none of your repertoires of that colour answers, starting with the ones you'd meet most often. It says if one is a clear mistake, or if a single move takes you back to a position you already have.",
   "about.games.h": "Games",
   "about.games.body":
     "Guess the move: find your repertoire's move in a position from a random line.\nIs this correct?: decide whether a move is in your repertoire. The false ones are at least three times the engine tolerance worse than yours.\nBlunder killer: punish moves that cost your real opponents a pawn or more. It looks at the first 20 moves of each game.\nNone of them changes your schedule.",
@@ -752,4 +752,6 @@ export default {
   "rg.gamePlayed": "In the game you played {move}.",
   "games.youPunished": "In the game you punished it with {move}.",
   "rg.soFar": "The game up to here",
+  "explorer.outOfChapter": "No line of this chapter goes on from this position.",
+  "explorer.elsewhere": "{n} more line in other chapters: show all|{n} more lines in other chapters: show all",
 };

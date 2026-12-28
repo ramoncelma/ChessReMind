@@ -144,7 +144,7 @@ export default {
     "Percorre um capítulo em árvore ou linha a linha, com os botões ou com as setas do teclado. Em cada posição vês com que frequência se joga o último lance, os resultados a partir daí e a avaliação do Stockfish. «Melhores lances» pede as variantes do motor.\nPodes adicionar ou alterar a nota de qualquer lance, eliminar uma linha, ou eliminar um lance com tudo o que se segue. As outras linhas mantêm o seu progresso.",
   "about.explorer.h": "Explorador",
   "about.explorer.body":
-    "Um tabuleiro livre. Para cada lance vês se está no teu repertório, quantas das tuas linhas o usam, quanto se joga e como pontua. As posições são reconhecidas mesmo que lá chegues por outra ordem de lances.\nEm cada repertório, «Ver que respostas te faltam» mostra os lances do adversário a que nenhum dos teus repertórios dessa cor responde, a começar pelos que mais encontrarás. Avisa se é um erro claro ou se podes voltar com um lance a uma posição que já tens.",
+    "Um tabuleiro livre. Para cada lance vês se está no teu repertório, quantas das tuas linhas o usam, quanto se joga e como pontua. As posições são reconhecidas mesmo que lá chegues por outra ordem de lances. Podes ver o repertório inteiro ou um só capítulo; a partir de um capítulo, abre nesse.\nEm cada repertório, «Ver que respostas te faltam» mostra os lances do adversário a que nenhum dos teus repertórios dessa cor responde, a começar pelos que mais encontrarás. Avisa se é um erro claro ou se podes voltar com um lance a uma posição que já tens.",
   "about.games.h": "Jogos",
   "about.games.body":
     "Adivinha o lance: encontra o lance do teu repertório numa posição de uma linha ao acaso.\nEstá certo?: decide se um lance está no teu repertório. Os falsos são piores do que o teu em pelo menos três vezes a tolerância do motor.\nCaça-erros: castiga lances que custaram aos teus adversários reais um peão ou mais. Vê os primeiros 20 lances de cada partida.\nNenhum altera o teu calendário.",
@@ -761,4 +761,6 @@ export default {
   "rg.gamePlayed": "Na partida jogaste {move}.",
   "games.youPunished": "Na partida castigaste-o com {move}.",
   "rg.soFar": "A partida até aqui",
+  "explorer.outOfChapter": "Nenhuma linha deste capítulo segue desta posição.",
+  "explorer.elsewhere": "Mais {n} linha noutros capítulos: ver tudo|Mais {n} linhas noutros capítulos: ver tudo",
 } satisfies Dict;

@@ -145,7 +145,7 @@ export default {
     "Parcourez un chapitre en arbre ou ligne par ligne, avec les boutons ou les flèches du clavier. Pour chaque position, vous voyez la fréquence du dernier coup, les résultats qui suivent et l'évaluation de Stockfish. « Meilleurs coups » demande les variantes du moteur.\nVous pouvez ajouter ou modifier la note de n'importe quel coup, supprimer une ligne, ou supprimer un coup et tout ce qui suit. Les autres lignes gardent leur progression.",
   "about.explorer.h": "Explorateur",
   "about.explorer.body":
-    "Un échiquier libre. Pour chaque coup, vous voyez s'il est dans votre répertoire, combien de vos lignes l'utilisent, sa fréquence et son évaluation. Les positions sont reconnues même si vous y arrivez dans un autre ordre.\nDans chaque répertoire, « Voir les réponses qui vous manquent » montre les coups de l'adversaire auxquels aucun de vos répertoires de cette couleur ne répond, les plus fréquents d'abord. Il signale une erreur évidente de l'adversaire, ou un coup qui vous ramène à une position que vous avez déjà.",
+    "Un échiquier libre. Pour chaque coup, vous voyez s'il est dans votre répertoire, combien de vos lignes l'utilisent, sa fréquence et son évaluation. Les positions sont reconnues même si vous y arrivez dans un autre ordre. Vous pouvez voir le répertoire entier ou un seul chapitre ; depuis un chapitre, il s'ouvre sur celui-ci.\nDans chaque répertoire, « Voir les réponses qui vous manquent » montre les coups de l'adversaire auxquels aucun de vos répertoires de cette couleur ne répond, les plus fréquents d'abord. Il signale une erreur évidente de l'adversaire, ou un coup qui vous ramène à une position que vous avez déjà.",
   "about.games.h": "Jeux",
   "about.games.body":
     "Devinez le coup : trouvez le coup de votre répertoire dans une position d'une ligne au hasard.\nEst-ce correct ? : dites si un coup est dans votre répertoire. Les faux sont moins bons que le vôtre d'au moins trois fois la tolérance du moteur.\nChasse aux gaffes : punissez les coups qui ont coûté un pion ou plus à vos vrais adversaires. Le jeu examine les 20 premiers coups de chaque partie.\nAucun ne modifie votre calendrier.",
@@ -763,4 +763,6 @@ export default {
   "rg.gamePlayed": "Dans la partie, vous avez joué {move}.",
   "games.youPunished": "Dans la partie, vous l’avez puni avec {move}.",
   "rg.soFar": "La partie jusqu'ici",
+  "explorer.outOfChapter": "Aucune ligne de ce chapitre ne continue depuis cette position.",
+  "explorer.elsewhere": "{n} autre ligne dans d'autres chapitres : tout voir|{n} autres lignes dans d'autres chapitres : tout voir",
 } satisfies Dict;

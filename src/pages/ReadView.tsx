@@ -23,7 +23,7 @@ interface Props {
   path: string[]; // [chapter, line id or "all", moves played]
   actions: StudyActions;
   onPractice: (items: LineItem[]) => void;
-  onExplore: (studyId: string, sans: string[]) => void;
+  onExplore: (studyId: string, sans: string[], chapter?: number) => void;
 }
 
 export default function ReadView(props: Props) {
@@ -68,7 +68,7 @@ export default function ReadView(props: Props) {
           <button onClick={() => onPractice(lineItems(study, idx))}>
             {t("practice.chapter")}
           </button>
-          <button onClick={() => onExplore(study.id, [])}>{t("nav.explorer")}</button>
+          <button onClick={() => onExplore(study.id, [], idx)}>{t("nav.explorer")}</button>
         </div>
       )}
       renderLine={(l, text, shown) => {
@@ -200,7 +200,7 @@ function Reader({
         <BackButton onClick={onBack} />
         <span className="muted small grow">{title}</span>
         {onPractice}
-        <button className="small" onClick={() => onExplore(study.id, sans)}>
+        <button className="small" onClick={() => onExplore(study.id, sans, chapterIdx)}>
           {t("nav.explorer")}
         </button>
       </div>

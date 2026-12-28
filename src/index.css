@@ -2095,6 +2095,15 @@ button.no { color: var(--bad); border-color: var(--bad); }
 .line-row > .grow {
   flex-basis: 220px;
 }
+.explorer-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.explorer-scope .select {
+  flex: 1 1 240px;
+  min-width: 0;
+}
 .game-moves {
   margin: 8px 0 0;
   line-height: 1.7;

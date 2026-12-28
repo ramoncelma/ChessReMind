@@ -145,7 +145,7 @@ export default {
     "Recorre un capítol com a arbre o línia a línia, amb els botons o amb les fletxes del teclat. A cada posició veus amb quina freqüència es juga l'última jugada, els resultats a partir d'allà i l'avaluació de Stockfish. «Millors jugades» demana les variants del motor.\nPots afegir o canviar la nota de qualsevol jugada, eliminar una línia, o eliminar una jugada amb tot el que segueix. Les altres línies conserven el seu progrés.",
   "about.explorer.h": "Explorador",
   "about.explorer.body":
-    "Un tauler lliure. Per a cada jugada veus si és al teu repertori, quantes de les teves línies la fan servir, com es juga i com puntua. Les posicions es reconeixen encara que hi arribis per un altre ordre de jugades.\nA cada repertori, «Mira quines respostes et falten» mostra les jugades del rival per a les quals no tens contestació en cap repertori d'aquell color, començant per les que més trobaràs. Avisa si és un error clar del rival o si pots tornar amb una jugada a una posició que ja tens.",
+    "Un tauler lliure. Per a cada jugada veus si és al teu repertori, quantes de les teves línies la fan servir, com es juga i com puntua. Les posicions es reconeixen encara que hi arribis per un altre ordre de jugades. Pots veure el repertori sencer o un sol capítol; des d'un capítol, s'obre en aquest.\nA cada repertori, «Mira quines respostes et falten» mostra les jugades del rival per a les quals no tens contestació en cap repertori d'aquell color, començant per les que més trobaràs. Avisa si és un error clar del rival o si pots tornar amb una jugada a una posició que ja tens.",
   "about.games.h": "Jocs",
   "about.games.body":
     "Endevina la jugada: troba la jugada del teu repertori en una posició d'una línia a l'atzar.\nÉs correcta?: decideix si una jugada és al teu repertori. Les falses són pitjors que la teva en almenys tres vegades la tolerància del motor.\nCaçaerrors: castiga jugades que van costar als teus rivals reals un peó o més. Mira les primeres 20 jugades de cada partida.\nCap no canvia el teu calendari.",
@@ -759,4 +759,6 @@ export default {
   "rg.gamePlayed": "A la partida vas jugar {move}.",
   "games.youPunished": "A la partida ho vas castigar amb {move}.",
   "rg.soFar": "La partida fins aquí",
+  "explorer.outOfChapter": "Cap línia d'aquest capítol segueix des d'aquesta posició.",
+  "explorer.elsewhere": "{n} línia més en altres capítols: mostra-ho tot|{n} línies més en altres capítols: mostra-ho tot",
 } satisfies Dict;

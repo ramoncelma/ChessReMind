@@ -145,7 +145,7 @@ export default {
     "Recorre un capítulo como árbol o línea a línea, con los botones o con las flechas del teclado. En cada posición ves con qué frecuencia se juega la última jugada, los resultados a partir de ahí y la evaluación de Stockfish. «Mejores jugadas» pide las variantes del motor.\nPuedes añadir o cambiar la nota de cualquier jugada, eliminar una línea, o eliminar una jugada con todo lo que sigue. Las demás líneas conservan su progreso.",
   "about.explorer.h": "Explorador",
   "about.explorer.body":
-    "Un tablero libre. Para cada jugada ves si está en tu repertorio, cuántas de tus líneas la usan, cuánto se juega y cómo puntúa. Las posiciones se reconocen aunque llegues por otro orden de jugadas.\nEn cada repertorio, «Ver qué respuestas te faltan» enseña las jugadas del rival para las que no tienes contestación en ningún repertorio de ese color, empezando por las que más te encontrarás. Avisa si es un error claro del rival o si puedes volver con una jugada a una posición que ya tienes.",
+    "Un tablero libre. Para cada jugada ves si está en tu repertorio, cuántas de tus líneas la usan, cuánto se juega y cómo puntúa. Las posiciones se reconocen aunque llegues por otro orden de jugadas. Puedes ver el repertorio entero o un solo capítulo; desde un capítulo, se abre en ese.\nEn cada repertorio, «Ver qué respuestas te faltan» enseña las jugadas del rival para las que no tienes contestación en ningún repertorio de ese color, empezando por las que más te encontrarás. Avisa si es un error claro del rival o si puedes volver con una jugada a una posición que ya tienes.",
   "about.games.h": "Juegos",
   "about.games.body":
     "Adivina la jugada: encuentra la jugada de tu repertorio en una posición de una línea al azar.\n¿Es correcta?: decide si una jugada está en tu repertorio. Las falsas son peores que la tuya en al menos tres veces la tolerancia del motor.\nCazaerrores: castiga jugadas que costaron a tus rivales reales un peón o más. Mira las primeras 20 jugadas de cada partida.\nNinguno cambia tu calendario.",
@@ -761,4 +761,6 @@ export default {
   "rg.gamePlayed": "En la partida jugaste {move}.",
   "games.youPunished": "En la partida lo castigaste con {move}.",
   "rg.soFar": "La partida hasta aquí",
+  "explorer.outOfChapter": "Ninguna línea de este capítulo sigue desde esta posición.",
+  "explorer.elsewhere": "{n} línea más en otros capítulos: ver todo|{n} líneas más en otros capítulos: ver todo",
 } satisfies Dict;

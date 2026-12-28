@@ -192,8 +192,10 @@ function Shell() {
     setAside(true);
     go("read", id, line.chapterIdx, lineId, ply);
   };
-  const openExplorer = (studyId: string, sans: string[]) =>
-    go("explorer", studyId, ...sans);
+  // "#explorer/<study>/<chapter>/<moves>": no move is written as a number alone, so the
+  // chapter can be left out.
+  const openExplorer = (studyId: string, sans: string[], chapter?: number) =>
+    go("explorer", studyId, ...(chapter === undefined ? [] : [chapter]), ...sans);
 
   const readingStudy = studies.find((s) => s.id === path[0]);
   // The guide offers it to who wants to start by playing.

@@ -146,7 +146,7 @@ export default {
     "Geh ein Kapitel als Baum oder Linie für Linie durch, mit den Schaltflächen oder den Pfeiltasten. Zu jeder Stellung siehst du, wie oft der letzte Zug gespielt wird, die Ergebnisse danach und die Bewertung von Stockfish. „Beste Züge“ fragt die Varianten der Engine ab.\nDu kannst zu jedem Zug eine Notiz hinzufügen oder ändern, eine Linie löschen oder einen Zug mit allem danach löschen. Die übrigen Linien behalten ihren Fortschritt.",
   "about.explorer.h": "Explorer",
   "about.explorer.body":
-    "Ein freies Brett. Zu jedem Zug siehst du, ob er in deinem Repertoire ist, wie viele deiner Linien ihn nutzen, wie oft er gespielt wird und wie er bewertet ist. Stellungen werden auch bei anderer Zugfolge erkannt.\nIn jedem Repertoire zeigt „Fehlende Antworten ansehen“ die Züge des Gegners, auf die keines deiner Repertoires dieser Farbe eine Antwort hat, die häufigsten zuerst. Du siehst auch, ob es ein klarer Fehler ist oder ob dich ein Zug in eine Stellung zurückbringt, die du schon hast.",
+    "Ein freies Brett. Zu jedem Zug siehst du, ob er in deinem Repertoire ist, wie viele deiner Linien ihn nutzen, wie oft er gespielt wird und wie er bewertet ist. Stellungen werden auch bei anderer Zugfolge erkannt. Du kannst das ganze Repertoire oder ein einzelnes Kapitel ansehen; von einem Kapitel aus öffnet er sich dort.\nIn jedem Repertoire zeigt „Fehlende Antworten ansehen“ die Züge des Gegners, auf die keines deiner Repertoires dieser Farbe eine Antwort hat, die häufigsten zuerst. Du siehst auch, ob es ein klarer Fehler ist oder ob dich ein Zug in eine Stellung zurückbringt, die du schon hast.",
   "about.games.h": "Spiele",
   "about.games.body":
     "Errate den Zug: Finde den Zug deines Repertoires in einer Stellung aus einer zufälligen Linie.\nIst das richtig?: Entscheide, ob ein Zug zu deinem Repertoire gehört. Die falschen sind um mindestens das Dreifache der Engine-Toleranz schlechter als deiner.\nPatzerjäger: Bestrafe Züge, die deine echten Gegner einen Bauern oder mehr gekostet haben. Betrachtet werden die ersten 20 Züge jeder Partie.\nKeines davon ändert deinen Plan.",
@@ -760,4 +760,6 @@ export default {
   "rg.gamePlayed": "In der Partie hast du {move} gespielt.",
   "games.youPunished": "In der Partie hast du es mit {move} bestraft.",
   "rg.soFar": "Die Partie bis hier",
+  "explorer.outOfChapter": "Keine Linie dieses Kapitels geht von dieser Stellung weiter.",
+  "explorer.elsewhere": "{n} weitere Linie in anderen Kapiteln: alle zeigen|{n} weitere Linien in anderen Kapiteln: alle zeigen",
 } satisfies Dict;

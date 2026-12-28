@@ -459,7 +459,7 @@ test("every screen opens, at the narrowest width, without errors", async ({ page
     "dashboard", "practice", "read", "explorer", "realgames", "realgames/add", "realgames/fix",
     "games", "games/guess", "repertoire", "repertoire/create", "repertoire/manage",
     ...["appearance", "practice", "method", "data", "sync", "about"].map((s) => `settings/${s}`),
-    "read/unknown/9/x", "practice/unknown", "explorer/unknown/Ke9", "games/toString", "drill",
+    "read/unknown/9/x", "practice/unknown", "explorer/unknown/Ke9", "explorer/unknown/7/e4", "games/toString", "drill",
   ];
   for (const s of screens) {
     await page.goto("about:blank"); // load it afresh, as from a link
@@ -566,6 +566,34 @@ test("a real game that left the repertoire opens on a board, with a way to the l
   await expect(page.getByRole("link", { name: "Open the game" })).toBeVisible();
   await page.getByText("The game up to here").click();
   await expect(page.locator(".game-moves")).toHaveText("1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4");
+});
+
+test("the explorer shows one chapter or the whole repertoire", async ({ page }) => {
+  await importPgn(page, '[Event "Italian"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 *\n\n[Event "Spanish"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 (3... Nf6) *', "Open");
+  await page.goto("./#read");
+  await page.getByRole("button", { name: /chapters/i }).first().click();
+  await page.locator(".chapter-board").nth(1).click();
+  await page.getByRole("button", { name: "Explorer", exact: true }).first().click();
+  const chapter = page.getByLabel("Chapter", { exact: true });
+  const lines = page.locator(".explorer-panel .pick-list li");
+  await expect(chapter.locator("option:checked")).toHaveText("Spanish");
+  await expect(lines).toHaveCount(2);
+  await expect(page.locator("tr.in-rep .score-cell").first()).toHaveText("2");
+  await page.reload();
+  await expect(lines).toHaveCount(2);
+  await chapter.selectOption({ label: "Italian" });
+  await expect(lines).toHaveText(["e4 e5 Nf3 Nc6 Bc4"]);
+  await page.getByRole("button", { name: "2 more lines in other chapters: show all" }).click();
+  await expect(chapter.locator("option:checked")).toHaveText("All chapters");
+  await expect(lines).toHaveCount(3);
+
+  // From a line, it opens on its chapter and at its position.
+  await page.goBack();
+  await page.locator(".line-open").first().click();
+  await page.getByRole("button", { name: "Next move" }).click();
+  await page.getByRole("button", { name: "Explorer", exact: true }).first().click();
+  await expect(chapter.locator("option:checked")).toHaveText("Spanish");
+  await expect(page.locator(".line-context")).toHaveText("1. e4");
 });
 
 test("connect to Lichess and disconnect", async ({ page }) => {

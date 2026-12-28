@@ -140,7 +140,9 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
 - X2. Explorer: a free board with at most 10 moves. Columns: in repertoire, move, number
   of lines through it, Stockfish, GM, Lichess. Repertoire moves come first
   (owner decision).
-- X3. Open the Explorer from a repertoire, a chapter or a position while reading.
+- X3. Open the Explorer from a repertoire, a chapter or a position while reading. It can show
+  the whole repertoire or a single chapter; from a chapter or one of its lines, it opens on
+  that chapter (owner request).
 - X4. "Replies you're missing", linked from each repertoire and the Explorer: replies without
   an answer in any repertoire of that colour, by GM or Lichess, ordered by how often the user
   would really meet them. It says when one is a clear mistake (authors leave those out) or

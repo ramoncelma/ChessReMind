@@ -52,10 +52,17 @@ function FreeBoard({ studies, start }: Props) {
   const t = useT();
   const san = useSan();
   const [studyId, setStudyId] = useState(start?.studyId ?? studies[0]?.id ?? "");
-  const [path, setPath] = useState(() => replay(start?.sans ?? []));
+  const inChapter = /^\d+$/.test(start?.sans[0] ?? "");
+  const [chapterIdx, setChapterIdx] = useState(inChapter ? Number(start!.sans[0]) : null);
+  const [path, setPath] = useState(() => replay(start?.sans.slice(inChapter ? 1 : 0) ?? []));
   const [flipped, setFlipped] = useState(false);
 
   const study = studies.find((s) => s.id === studyId);
+  // The chapter shown, or null for all of them: also if there's only one, or no such chapter.
+  const chapter =
+    study && study.chapters.length > 1 && chapterIdx !== null && study.chapters[chapterIdx]
+      ? chapterIdx
+      : null;
   const own: Orientation = study?.orientation ?? "white";
   const orientation: Orientation = flipped ? (own === "white" ? "black" : "white") : own;
   const fen = path.at(-1)?.fen ?? START_FEN;
@@ -77,7 +84,7 @@ function FreeBoard({ studies, start }: Props) {
   }
 
   // Lines of the repertoire through this position, whatever the move order.
-  const through = useMemo(() => {
+  const everywhere = useMemo(() => {
     const key = positionKey(fen);
     return (study?.lines ?? []).flatMap((line) => {
       const at =
@@ -88,6 +95,11 @@ function FreeBoard({ studies, start }: Props) {
       return (path.length === 0 || at > 0) && rest.length > 0 ? [{ line, rest }] : [];
     });
   }, [study, fen, path.length]);
+  const through = useMemo(
+    () =>
+      chapter === null ? everywhere : everywhere.filter((x) => x.line.chapterIdx === chapter),
+    [everywhere, chapter],
+  );
 
   const variations = useMemo(() => {
     const m = new Map<string, number>();
@@ -107,12 +119,15 @@ function FreeBoard({ studies, start }: Props) {
 
   return (
     <div className="page wide-page">
-      <div className="row wrap">
+      <div className="explorer-scope">
         <select
-          className="select grow"
+          className="select"
           aria-label={t("common.repertoire")}
           value={studyId}
-          onChange={(e) => setStudyId(e.target.value)}
+          onChange={(e) => {
+            setStudyId(e.target.value);
+            setChapterIdx(null);
+          }}
         >
           <option value="">{t("explorer.noRepertoire")}</option>
           {studies.map((s) => (
@@ -121,6 +136,23 @@ function FreeBoard({ studies, start }: Props) {
             </option>
           ))}
         </select>
+        {study && study.chapters.length > 1 && (
+          <select
+            className="select"
+            aria-label={t("common.chapter")}
+            value={chapter ?? ""}
+            onChange={(e) =>
+              setChapterIdx(e.target.value === "" ? null : Number(e.target.value))
+            }
+          >
+            <option value="">{t("games.allChapters")}</option>
+            {study.chapters.map((c, i) => (
+              <option key={i} value={i}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
       <div className="explorer-layout">
         <div className="explorer-board">
@@ -181,6 +213,9 @@ function FreeBoard({ studies, start }: Props) {
             <Continuations
               study={study}
               through={through}
+              chapter={chapter}
+              elsewhere={everywhere.length - through.length}
+              onAll={() => setChapterIdx(null)}
               onPick={(rest) => setPath(replay([...sans, ...rest]))}
             />
           )}
@@ -354,10 +389,16 @@ function useMoveScores(fen: string, rows: Row[]) {
 function Continuations({
   study,
   through,
+  chapter,
+  elsewhere,
+  onAll,
   onPick,
 }: {
   study: Study;
   through: { line: Study["lines"][number]; rest: string[] }[];
+  chapter: number | null;
+  elsewhere: number; // lines of the other chapters through this position
+  onAll: () => void;
   onPick: (rest: string[]) => void;
 }) {
   const t = useT();
@@ -367,13 +408,15 @@ function Continuations({
   return (
     <section>
       <h3 className="section-label">{t("explorer.continuations")}</h3>
-      {through.length === 0 && <p className="muted small">{t("explorer.outOfBook")}</p>}
+      {through.length === 0 && <p className="muted small">{t(chapter === null ? "explorer.outOfBook" : "explorer.outOfChapter")}</p>}
       <ul className="pick-list">
         {shown.map(({ line, rest }) => (
           <li key={line.id}>
             <button onClick={() => onPick(rest)}>
               <span className="mono">{rest.map(san).join(" ")}</span>
-              <span className="muted small">{study.chapters[line.chapterIdx]?.name}</span>
+              {chapter === null && (
+                <span className="muted small">{study.chapters[line.chapterIdx]?.name}</span>
+              )}
             </button>
           </li>
         ))}
@@ -381,6 +424,11 @@ function Continuations({
       {through.length > shown.length && (
         <button className="link small" onClick={() => setAll(true)}>
           {t("common.showAll", { n: through.length })}
+        </button>
+      )}
+      {elsewhere > 0 && (
+        <button className="link small" onClick={onAll}>
+          {t("explorer.elsewhere", { n: elsewhere })}
         </button>
       )}
     </section>
