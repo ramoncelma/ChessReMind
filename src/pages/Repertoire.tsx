@@ -12,9 +12,11 @@ import {
   studyIdFrom,
   type LichessStudy,
 } from "../lichessStudy";
+import { headerOf } from "../pgn";
 import { PgnError } from "../pgnTree";
 import { go, swap } from "../route";
 import { SAMPLE_PGN } from "../sample";
+import { isNew } from "../srs";
 import type { Study } from "../types";
 import type { StudyActions } from "../useStudies";
 import { ManualBuilder } from "./ManualBuilder";
@@ -87,13 +89,22 @@ function Import({ studies, actions, onDone }: Omit<Props, "path">) {
     target.set.name("");
   }
 
+  // Lichess says which side a chapter is seen from.
+  function read(text: string) {
+    setPgn(text);
+    setError(null);
+    const side = headerOf(text, "Orientation");
+    if (side === "white" || side === "black") target.set.orientation(side);
+  }
+
   function submit() {
     setError(null);
+    if (target.side === null) return setError(t("import.errSide"));
     const text = study
       ? study.chapters.filter((_, i) => picked.includes(i)).map((c) => c.pgn).join("\n\n")
       : pgn;
     try {
-      const added = addPgn(text, target, actions, {
+      const added = addPgn(text, { ...target, side: target.side }, actions, {
         study: t("import.untitled"),
         chapter: (n) => t("import.chapterN", { n }),
       });
@@ -132,10 +143,7 @@ function Import({ studies, actions, onDone }: Omit<Props, "path">) {
             rows={8}
             readOnly={opening}
             value={pgn}
-            onChange={(e) => {
-              setPgn(e.target.value);
-              setError(null);
-            }}
+            onChange={(e) => read(e.target.value)}
           />
           <div className="row wrap">
             <label className="file-btn">
@@ -146,11 +154,11 @@ function Import({ studies, actions, onDone }: Omit<Props, "path">) {
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   e.target.value = "";
-                  if (file) setPgn(await file.text());
+                  if (file) read(await file.text());
                 }}
               />
             </label>
-            <button className="link small" onClick={() => setPgn(SAMPLE_PGN)}>
+            <button className="link small" onClick={() => read(SAMPLE_PGN)}>
               {t("import.useSample")}
             </button>
           </div>
@@ -226,6 +234,13 @@ function StudyChapters({
 function Manage({ studies, actions }: Omit<Props, "path" | "onDone">) {
   const t = useT();
   if (studies.length === 0) return <p className="muted">{t("practice.nothingSub")}</p>;
+  const changeSide = (s: Study, side: Study["orientation"]) => {
+    if (side === s.orientation) return;
+    const learnt = s.lines.filter((l) => !isNew(l.sched)).length;
+    const ask = t("manage.sideConfirm", { side: t(`side.${side}`), n: learnt });
+    if (learnt > 0 && !confirm(ask)) return;
+    toast(t(actions.setSide(s.id, side) ? "manage.sideChanged" : "import.errNoLines"));
+  };
   const rename = (key: "import.renamePrompt" | "import.renameChapterPrompt", old: string, fn: (s: string) => void) => {
     const next = prompt(t(key), old)?.trim();
     if (next) fn(next);
@@ -256,10 +271,26 @@ function Manage({ studies, actions }: Omit<Props, "path" | "onDone">) {
               </button>
             </span>
           </div>
-          <SpeedChips
-            value={s.categories}
-            onChange={(c) => actions.setCategories(s.id, c)}
-          />
+          <div className="row wrap">
+            <span className="muted small">{t("import.yourSide")}</span>
+            <Segmented
+              compact
+              label={t("import.yourSide")}
+              value={s.orientation}
+              options={[
+                { value: "white", label: t("common.white") },
+                { value: "black", label: t("common.black") },
+              ]}
+              onChange={(side) => changeSide(s, side)}
+            />
+          </div>
+          <details>
+            <summary>{t("settings.gameTypes")}</summary>
+            <SpeedChips
+              value={s.categories}
+              onChange={(c) => actions.setCategories(s.id, c)}
+            />
+          </details>
           <StudyUpdate study={s} actions={actions} />
           <ul className="chapter-list">
             {s.chapters.map((ch, i) => (

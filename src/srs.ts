@@ -172,6 +172,9 @@ export function newSchedule(now = Date.now()): Schedule {
   return { level: 0, due: now };
 }
 
+// Never practised.
+export const isNew = (s: Schedule): boolean => s.level === 0 && s.lastReview === undefined;
+
 export function isDue(s: Schedule, now: number = nowSrs()): boolean {
   return s.due <= now;
 }

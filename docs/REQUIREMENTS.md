@@ -31,9 +31,15 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
   what has changed and chooses the chapters. Progress and the user's own changes are kept; a
   line that is now longer keeps its progress but is due at once. What was removed there is
   removed here, unless the user had changed it. Chapters gone from the study stay.
+- R9. The user says which side a repertoire is for: there's no default when importing or
+  building one, except what Lichess says. It can be changed later; the lines then start from
+  zero, after a warning.
+- R10. A PGN with the pieces in Spanish, Catalan, Portuguese, French or German is understood,
+  if every move is legal read that way. Moves can be shown with those letters or figurines.
 - R3. Add to an existing chapter by merging: shared moves aren't repeated and existing
   progress is kept.
-- R4. Build lines by playing them on a board.
+- R4. Build lines by playing them on a board, going back to add variations. What isn't saved
+  yet is kept on the device.
 - R5. Rename and delete repertoires and chapters. Pause and resume lines. Pause all lines
   rarer than a chosen limit.
 - R6. Edit a chapter while reading it: add or change a move's note, delete a line, or delete
@@ -45,9 +51,21 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
 - P1. The unit is the complete line. The user plays their own side; the opponent's
   moves play themselves.
 - P2. A wrong move, a hint, or more than 30 seconds is a miss.
-- P3. After each line the user grades it Again, Hard, Good or Easy. The app suggests one.
-- P4. Another move from the same chapter's repertoire is accepted, and practice continues
-  along that line.
+  The screen says so, and at the end of the line which moves failed and why.
+- P3. After each line the user grades it Again, Hard, Good or Easy. The app suggests one, and
+  each says when the line would come back.
+- P4. Another move of the user's from the same chapter is accepted, and practice continues
+  along that line. This is unusual: a repertoire normally has a single move per position.
+- P4b. While practising, the line's name (repertoire and chapter) can be shown or hidden
+  (owner decision); in Read it always shows. Shown, the user knows which line to play: a move
+  from another chapter or repertoire is a miss, or can be tried again if P7 accepts it as
+  equal. Hidden, such a move isn't a miss: the app says that it's good, which line it's from
+  and which one is being played, and the user tries again.
+- P16. A line never practised is first shown move by move, with its notes, and then asked. Only
+  from the first move that isn't known from other lines. It can be skipped or turned off.
+- P17. Notes aren't shown after a right move, because they often give the next one away. They're
+  all there at the end of the line.
+- P18. Looking at a line in Read after a miss doesn't end the session.
 - P5. Missed lines return at the end of the session until played cleanly, without
   changing the schedule again.
 - P6. Practising a line before it's due doesn't move its date when it goes well.
@@ -155,7 +173,8 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
   repertoires and real games asks to sign in. Repertoires already on a device from before
   aren't shown or lost: a notice offers a backup, and signing in adds them to the account.
 - D1c. A guide goes through each part of the menu. It opens by itself the first time, and
-  again from the question mark in the menu (owner decision).
+  again from the question mark in the menu (owner decision). Its first step also offers to
+  learn a line at once instead.
 - D2. Signing in with Google (owner decision; Apple is built but parked, because it needs a
   paid developer account, and no others are planned) keeps the user's data on the
   app's server, like any website with accounts, including stored probabilities and scores so

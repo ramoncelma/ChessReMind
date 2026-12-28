@@ -5,6 +5,7 @@ import { useSettings } from "../../settings";
 const TOPICS = [
   "intro",
   "repertoires",
+  "words",
   "practice",
   "method",
   "read",

@@ -18,6 +18,9 @@ storage  persistentCache  validate  backup  cloud ──> worker/ (sign-in, D1)
 | --- | --- | --- |
 | Shell | `App.tsx`, `route.ts` | The screen is in the URL hash, e.g. `#read/<study>/<chapter>/<line>`. `go` opens a screen, `swap` changes it without a history step, `up` is the app's own Back. Pages load on demand. |
 | Repertoires | `pgnTree.ts`, `pgn.ts`, `chapterEdit.ts`, `addToRepertoire.ts`, `useStudies.ts`, `studyStore.ts` | PGN → tree → lines. `useStudies` owns every change. `replaceTree` rewrites a chapter and keeps the progress of the lines that remain. |
+| Practice | `pages/LineDrill.tsx`, `learn.ts` | `learn.ts` says from which move a new line has to be shown. `App.tsx` keeps the session mounted, hidden, while the user looks at a line in Read. |
+| Move notation | `notation.ts` | Everything stored is in English. `inEnglish` translates a PGN when it comes in; `useSan` writes moves as the user wants. Use it wherever a move is shown. |
+| Building on a board | `pages/ManualBuilder.tsx`, `draft.ts` | The draft is cleared when it's saved and when signing out. |
 | Scheduling | `srs.ts`, `adapt.ts`, `clock.ts`, `stats.ts` | Fixed levels or FSRS. `clock.ts` freezes time during vacations. |
 | Probabilities | `weights.ts`, `coverage.ts`, `reach.ts` | Explorer client, line probability, coverage, how the games are shared out. |
 | Engine | `engine.ts`, `localEngine.ts`, `engineCache.ts` | Lichess Cloud Eval first, then Stockfish on the device. `lookupEval` gives a position's score, `lookupPair` two that can be compared, `moveLoss` compares two moves. |
@@ -220,6 +223,7 @@ localStorage:
 | `chessmemo.lichessLogin` | sign-in in progress: one use, 30 minutes | **no** |
 | `chessmemo.account` | the signed-in account's id and email, and the revision last seen | **no** |
 | `chessmemo.tourSeen` | the guide has been seen or skipped on this device | no |
+| `chessmemo.boardDraft` | the repertoire being built on a board | no |
 | `chessmemo.localLastChange` | there are changes to upload | no |
 
 To change a format: use a new key version, migrate from the old one, accept the old one in

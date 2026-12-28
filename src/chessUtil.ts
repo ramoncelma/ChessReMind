@@ -55,6 +55,10 @@ export function formatScore(s: Score): string {
   return s.cp > 0 ? `+${v}` : s.cp < 0 ? `−${v}` : v;
 }
 
+// "3. Bc4" or "3… Bc5": one move, by its place in the line.
+export const moveLabel = (ply: number, san: string): string =>
+  `${Math.floor(ply / 2) + 1}${ply % 2 ? "…" : "."} ${san}`;
+
 // "1. e4 e5 2. Nf3" from a flat SAN list.
 export function numberedMoves(sans: string[], from = 0): string {
   let out = "";

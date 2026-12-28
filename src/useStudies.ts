@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { nowSrs } from "./clock";
 import type { CachedEval } from "./engineCache";
-import { editChapter, replaceTree, type Edit, type EditError } from "./chapterEdit";
+import { editChapter, forSide, replaceTree, type Edit, type EditError } from "./chapterEdit";
 import { mergeTrees, parsePgn } from "./pgnTree";
 import { getSettings, useSettings, type Speed } from "./settings";
 import { shuffled, positionKey } from "./chessUtil";
@@ -63,6 +63,13 @@ export function useStudies() {
       addStudy: (study: Study) => update((all) => [...all, study]),
       removeStudy: (id: string) => update((all) => all.filter((s) => s.id !== id)),
       renameStudy: (id: string, name: string) => patch(id, (s) => ({ ...s, name })),
+      // False if that side has no lines.
+      setSide: (id: string, side: Orientation): boolean => {
+        const study = find(id);
+        if (!study || !forSide(study, side)) return false;
+        patch(id, (s) => forSide(s, side) ?? s);
+        return true;
+      },
       setCategories: (id: string, categories: Speed[]) =>
         patch(id, (s) => ({ ...s, categories })),
 

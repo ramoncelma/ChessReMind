@@ -4,7 +4,7 @@ import { lossFor, shuffled } from "../../chessUtil";
 import { Board } from "../../components/Board";
 import { lookupPair } from "../../engineCache";
 import { analyzeGame, loadGames, loadManualGames, type RealGame } from "../../games";
-import { useT } from "../../i18n";
+import { useSan, useT } from "../../i18n";
 import { bestMoves } from "../../localEngine";
 import { getSettings } from "../../settings";
 import type { GameProps } from "../Games";
@@ -28,6 +28,7 @@ const LAST_PLY = 40; // ChessReMind is about the opening
 // are scored as the search goes, so it fills the cache by itself.
 export default function BlunderKiller({ study, onExit }: GameProps) {
   const t = useT();
+  const san = useSan();
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [state, setState] = useState<"searching" | "asking" | "wrong" | "done" | "none" | "nogames">("searching");
   const [exhausted, setExhausted] = useState(false);
@@ -149,7 +150,7 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
           <p className="center-text">
             {t("games.blunderIntro", {
               opponent: puzzle.opponent,
-              move: `${puzzle.move}${study.orientation === "white" ? "…" : "."} ${puzzle.blunder}`,
+              move: `${puzzle.move}${study.orientation === "white" ? "…" : "."} ${san(puzzle.blunder)}`,
             })}
           </p>
           <Board
@@ -174,7 +175,7 @@ export default function BlunderKiller({ study, onExit }: GameProps) {
               <div className="wrong-block">
                 <span className={`result ${solved ? "correct" : "wrong"}`}>
                   {solved ? "✓ " : ""}
-                  {t("games.best", { san: puzzle.best.san })}
+                  {t("games.best", { san: san(puzzle.best.san) })}
                 </span>
                 <button className="primary big" autoFocus onClick={() => void search()}>
                   {t("common.next")}

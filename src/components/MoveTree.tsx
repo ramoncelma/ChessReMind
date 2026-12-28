@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useSan } from "../i18n";
 import type { PgnNode } from "../pgnTree";
 
 interface Props {
@@ -10,13 +11,14 @@ interface Props {
 // Hierarchical PGN notation: mainline flows inline, each variation breaks
 // onto its own indented subline. Clicking any move jumps the board there.
 export function MoveTree({ children, current, onSelect }: Props) {
+  const san = useSan();
   let key = 0;
   const k = () => key++;
 
   function label(node: PgnNode, ply: number, force: boolean): string {
     const no = Math.ceil(ply / 2);
-    if (node.color === "w") return `${no}. ${node.san}`;
-    return force ? `${no}… ${node.san}` : node.san;
+    if (node.color === "w") return `${no}. ${san(node.san)}`;
+    return force ? `${no}… ${san(node.san)}` : san(node.san);
   }
 
   function seq(

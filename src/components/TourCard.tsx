@@ -17,7 +17,15 @@ function place(card: HTMLElement | null): CSSProperties {
   return { bottom: window.innerHeight - bar.top + 12 };
 }
 
-export function TourCard({ tour, step }: { tour: Tour; step: number }) {
+export function TourCard({
+  tour,
+  step,
+  onTry,
+}: {
+  tour: Tour;
+  step: number;
+  onTry?: () => void; // straight to practising a line, instead of the guide
+}) {
   const t = useT();
   const { title, text } = STEPS[step];
   const last = step === STEPS.length - 1;
@@ -57,6 +65,11 @@ export function TourCard({ tour, step }: { tour: Tour; step: number }) {
           <SignInButtons />
         </>
       )}
+      {step === 0 && onTry && (
+        <button className="primary big" onClick={onTry}>
+          {t("tour.try")}
+        </button>
+      )}
       <div className="tour-dots" aria-hidden="true">
         {STEPS.map((_, i) => (
           <i key={i} className={i === step ? "on" : ""} />
@@ -78,10 +91,10 @@ export function TourCard({ tour, step }: { tour: Tour; step: number }) {
           )}
           <button
             ref={next}
-            className="primary small"
+            className={step === 0 && onTry ? "small" : "primary small"}
             onClick={() => (last ? tour.close() : tour.show(step + 1))}
           >
-            {t(last ? "tour.finish" : step === 0 ? "tour.start" : "common.next")}
+            {t(last ? "tour.finish" : step === 0 ? (onTry ? "tour.look" : "tour.start") : "common.next")}
           </button>
         </span>
       </div>

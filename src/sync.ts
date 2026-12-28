@@ -24,6 +24,7 @@ import {
   type SyncErrorCode,
 } from "./cloud";
 import { packLog } from "./compact";
+import { clearDraft } from "./draft";
 import { clearLocalChange, getLocalChange, noteLocalChange, onDirty } from "./dirty";
 import { getSettings, replaceSettings, setLichessToken } from "./settings";
 import { forgetStats, noteStats, readStats, uploadStats, type StatsRef } from "./syncStats";
@@ -142,6 +143,7 @@ export async function clearDevice(): Promise<void> {
   const { lang, theme } = getSettings();
   replaceSettings({ lang, theme });
   setLichessToken("");
+  clearDraft();
   await forgetAccount();
 }
 

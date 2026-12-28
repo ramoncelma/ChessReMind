@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { removeFrom, removeLine, setNote, type EditError } from "../chapterEdit";
 import { Board } from "../components/Board";
 import { chapterChoice, ChapterLines } from "../components/ChapterLines";
@@ -9,7 +9,7 @@ import { MoveTree } from "../components/MoveTree";
 import { PositionInfo } from "../components/PositionInfo";
 import { BackButton, LevelBadge, toast } from "../components/ui";
 import { EvalTag, WeightTags } from "../components/WeightTags";
-import { formatUntil, useT, type TFn } from "../i18n";
+import { formatUntil, useSan, useT, type TFn } from "../i18n";
 import { lichessAnalysisUrl } from "../lichess";
 import { parsePgn, type PgnNode } from "../pgnTree";
 import { go, up } from "../route";
@@ -20,7 +20,7 @@ import { itemsFrom, lineItems, orderedLines, type LineItem, type StudyActions } 
 
 interface Props {
   study: Study;
-  path: string[]; // [chapter, line id or "all"]
+  path: string[]; // [chapter, line id or "all", moves played]
   actions: StudyActions;
   onPractice: (items: LineItem[]) => void;
   onExplore: (studyId: string, sans: string[]) => void;
@@ -55,6 +55,7 @@ export default function ReadView(props: Props) {
   return (
     <ChapterLines
       study={study}
+      mode={t("read.title")}
       choice={choice}
       actions={actions}
       toolbar={(idx) => (
@@ -156,6 +157,17 @@ function Reader({
   const sans = path.map((m) => m.san);
   const engine = useEngine(fen);
 
+  // Keep the current move in sight in its own panel, without moving the page.
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = panel.current;
+    const at = box?.querySelector<HTMLElement>(".move.current");
+    if (!box || !at) return;
+    const top = at.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    if (top < 0 || top > box.clientHeight - 40)
+      box.scrollTop += top - box.clientHeight / 2;
+  }, [fen]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("input, textarea, select")) return;
@@ -192,7 +204,7 @@ function Reader({
       </div>
       <div className="read-layout">
         <div className="read-board">
-          <Board fen={fen} orientation={study.orientation} arrows={engine.arrows} />
+          <Board fen={fen} orientation={study.orientation} lastMove={last} arrows={engine.arrows} />
           <div className="read-controls">
             {nav("first", t("read.first"), path.length ? onFirst : undefined)}
             {nav("back", t("read.prev"), path.length ? onPrev : undefined)}
@@ -229,7 +241,9 @@ function Reader({
             </button>
           )}
         </div>
-        <div className="read-panel">{side}</div>
+        <div ref={panel} className="read-panel">
+          {side}
+        </div>
       </div>
     </div>
   );
@@ -290,6 +304,7 @@ function ChapterReader({
   onExplore,
 }: Props & { chapterIdx: number; onBack: () => void }) {
   const t = useT();
+  const san = useSan();
   const chapter = study.chapters[chapterIdx];
   const tree = useMemo(() => {
     try {
@@ -325,7 +340,7 @@ function ChapterReader({
     const n = study.lines.filter(
       (l) => l.chapterIdx === chapterIdx && here.every((san, i) => l.moves[i]?.san === san),
     ).length;
-    if (!confirm(t("edit.removeFromConfirm", { san: last!.san, n }))) return;
+    if (!confirm(t("edit.removeFromConfirm", { san: san(last!.san), n }))) return;
     if (editError(t, actions.editChapter(study.id, chapterIdx, removeFrom(here))))
       setPath(path.slice(0, -1));
   }
@@ -334,7 +349,7 @@ function ChapterReader({
     <Reader
       chapterIdx={chapterIdx}
       actions={actions}
-      remove={last && { label: t("edit.removeFrom", { san: last.san }), run: removeHere }}
+      remove={last && { label: t("edit.removeFrom", { san: san(last.san) }), run: removeHere }}
       study={study}
       title={chapter.name}
       path={path}
@@ -361,7 +376,7 @@ function ChapterReader({
                 className={`move-choice ${i === 0 ? "main" : ""}`}
                 onClick={() => setPath([...path, n])}
               >
-                {n.san}
+                {san(n.san)}
               </button>
             ))}
           </div>
@@ -374,6 +389,7 @@ function ChapterReader({
 
 function LineReader({
   study,
+  path,
   actions,
   line,
   onBack,
@@ -381,7 +397,11 @@ function LineReader({
   onExplore,
 }: Props & { line: Line; onBack: () => void }) {
   const t = useT();
-  const [ply, setPly] = useState(0);
+  const [ply, setPly] = useState(() => {
+    const n = Number(path[2]); // from a session: the move that was missed
+    return Number.isInteger(n) && n > 0 ? Math.min(n, line.moves.length) : 0;
+  });
+  const san = useSan();
   const due = isDue(line.sched);
   const lineStats = summarizeTimes(line.lineTimes);
   const moveStats = ply > 0 ? summarizeTimes(line.moveTimes[ply - 1] ?? []) : null;
@@ -434,7 +454,7 @@ function LineReader({
                   className={`move ${ply === i + 1 ? "current" : ""}`}
                   onClick={() => setPly(i + 1)}
                 >
-                  {m.san}
+                  {san(m.san)}
                 </button>
               </span>
             ))}
@@ -442,7 +462,7 @@ function LineReader({
           {stats(t("read.lineStats", { n: line.lineTimes.length }), lineStats)}
           {ply > 0 &&
             stats(
-              t("read.moveStats", { san: line.moves[ply - 1].san, n: moveStats?.n ?? 0 }),
+              t("read.moveStats", { san: san(line.moves[ply - 1].san), n: moveStats?.n ?? 0 }),
               moveStats,
             )}
         </>

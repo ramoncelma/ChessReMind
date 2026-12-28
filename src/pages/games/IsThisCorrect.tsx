@@ -3,7 +3,7 @@ import { Chess } from "chess.js";
 import { normSan, numberedMoves, positionKey, shuffled } from "../../chessUtil";
 import { Board } from "../../components/Board";
 import { moveLoss } from "../../engineCache";
-import { useT } from "../../i18n";
+import { useSan, useT } from "../../i18n";
 import { getSettings } from "../../settings";
 import { peekExplorer, ensureCacheLoaded } from "../../weights";
 import type { GameProps } from "../Games";
@@ -24,6 +24,7 @@ interface Round {
 export default function IsThisCorrect(props: GameProps) {
   const { study, startMove, onExit } = props;
   const t = useT();
+  const san = useSan();
   const side = study.orientation === "white" ? "w" : "b";
   const [pool] = useState(() => eligibleLines(props));
   const [round, setRound] = useState<Round | null>(null);
@@ -115,7 +116,7 @@ export default function IsThisCorrect(props: GameProps) {
         </p>
       ) : (
         <>
-          <p className="line-context">{numberedMoves(round.before)}</p>
+          <p className="line-context">{numberedMoves(round.before.map(san))}</p>
           <Board
             fen={round.fen}
             orientation={study.orientation}
@@ -125,7 +126,7 @@ export default function IsThisCorrect(props: GameProps) {
             <div className="wrong-block">
               {answer === null ? (
                 <>
-                  <span className="result">{t("games.isIn", { san: round.san })}</span>
+                  <span className="result">{t("games.isIn", { san: san(round.san) })}</span>
                   <div className="row wrong-actions">
                     <button className="yes" onClick={() => reply(true)}>
                       {t("common.yes")}
@@ -140,7 +141,7 @@ export default function IsThisCorrect(props: GameProps) {
                   <span className={`result ${answer ? "correct" : "wrong"}`}>
                     {answer ? "✓" : "✕"}{" "}
                     {t(round.inRepertoire ? "games.wasIn" : "games.wasOut", {
-                      san: round.san,
+                      san: san(round.san),
                     })}
                   </span>
                   <button className="primary big" autoFocus onClick={() => void deal()}>

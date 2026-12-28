@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { EmptyState, NumberField } from "../components/ui";
+import { Icon } from "../components/Icon";
+import { inDemo } from "../demo";
 import { useT } from "../i18n";
 import { go, up } from "../route";
 import type { Study } from "../types";
@@ -22,10 +24,12 @@ export default function Games({
   studies,
   path,
   onImport,
+  onBoard,
 }: {
   studies: Study[];
   path: string[];
   onImport: () => void;
+  onBoard: () => void;
 }) {
   const t = useT();
   const [studyId, setStudyId] = useState(studies[0]?.id ?? "");
@@ -40,10 +44,11 @@ export default function Games({
         text={t("practice.nothingSub")}
         action={t("box.import")}
         onAction={onImport}
+        onBoard={onBoard}
       />
     );
 
-  if (path[0] && Object.hasOwn(GAMES, path[0])) {
+  if (path[0] && Object.hasOwn(GAMES, path[0]) && !(path[0] === "blunder" && inDemo())) {
     const Game = GAMES[path[0] as GameId];
     return (
       <Game
@@ -107,9 +112,18 @@ export default function Games({
         <section key={id} className="study-card">
           <h3 className="list-title">{t(`games.${id}`)}</h3>
           <p className="muted small">{t(`games.${id}Help`)}</p>
-          <button className="primary" onClick={() => go("games", id)}>
-            {t("games.play")}
-          </button>
+          {id === "blunder" && inDemo() ? (
+            <>
+              <p className="wall-why small">
+                <Icon name="lock" size={16} /> {t("games.needsGames")}
+              </p>
+              <button onClick={() => go("settings", "sync")}>{t("demo.enter")}</button>
+            </>
+          ) : (
+            <button className="primary" onClick={() => go("games", id)}>
+              {t("games.play")}
+            </button>
+          )}
         </section>
       ))}
     </div>

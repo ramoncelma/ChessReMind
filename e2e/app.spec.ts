@@ -7,6 +7,9 @@ test("import: names the bad move and saves nothing, then accepts a good PGN", as
   await page.goto("./#repertoire");
   await page.getByLabel("PGN", { exact: true }).fill("1. e4 e5 2. Ke3");
   await page.getByRole("button", { name: "Create repertoire" }).click();
+  await expect(page.getByRole("alert")).toContainText("Choose which side you play");
+  await page.getByRole("button", { name: "White", exact: true }).click();
+  await page.getByRole("button", { name: "Create repertoire" }).click();
   await expect(page.getByRole("alert")).toContainText("Ke3");
   await page.goto("./#practice");
   await expect(page.getByText("Nothing to practice")).toBeVisible();
@@ -14,12 +17,12 @@ test("import: names the bad move and saves nothing, then accepts a good PGN", as
   await importPgn(page);
   await expect(page.getByText("3 lines · you play White")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Review all due (3)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Learn new lines (3)" })).toBeVisible();
 });
 
 test("practise: a miss comes back at the end and the schedule is saved", async ({ page }) => {
   await importPgn(page, "1. e4 e5 2. Nf3", "Short");
-  await page.getByRole("button", { name: "Review all due (1)" }).click();
+  await page.getByRole("button", { name: "Learn new lines (1)" }).click();
   await play(page, "d2", "d4");
   await expect(page.getByText("The repertoire plays e4")).toBeVisible();
   await page.getByRole("button", { name: "Continue line" }).click();
@@ -37,6 +40,110 @@ test("practise: a miss comes back at the end and the schedule is saved", async (
 
   await page.goto("./#practice");
   await expect(page.getByRole("button", { name: "All caught up" })).toBeDisabled();
+});
+
+test("a new line is shown first, and then asked from memory", async ({ page }) => {
+  await page.goto("./#settings/practice");
+  await page.getByRole("switch", { name: /Show new lines first/ }).check();
+  await importPgn(page, "1. e4 {King's pawn} e5 (1... c5 2. Nf3) 2. Nf3 {Attacks e5}", "Lesson");
+  await page.getByRole("button", { name: "Learn new lines (2)" }).click();
+  await expect(page.getByText("New line: see it first")).toBeVisible();
+  await expect(page.getByText("King's pawn")).toBeVisible();
+  await play(page, "d2", "d4"); // not the one it shows: nothing happens
+  await expect(page.getByText("Play e4")).toBeVisible();
+  await play(page, "e2", "e4");
+  await expect(page.getByText("Play Nf3")).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByText("Now from memory")).toBeVisible();
+  await play(page, "e2", "e4");
+  await expect(page.locator(".line-context")).toHaveText(/^e4 [ec]5$/);
+  await play(page, "g1", "f3");
+  await expect(page.getByText("clean!")).toBeVisible();
+  await expect(page.locator(".grade.again small")).toHaveText(/^8/);
+  await page.getByRole("button", { name: /^Good/ }).click();
+  // 1. e4 is known by now: only what follows is shown.
+  await expect(page.getByText("Play Nf3")).toBeVisible();
+  await page.getByRole("button", { name: "I already know it" }).click();
+  await expect(page.locator(".line-context")).toHaveText("Starting position");
+});
+
+test("another line's move: a miss if its name is shown, a notice if it's hidden", async ({ page }) => {
+  await importPgn(page, '[Event "Italian"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 *\n\n[Event "Spanish"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 *', "Open");
+  await page.getByRole("button", { name: "Chapters and lines" }).click();
+  const start = async () => {
+    await page.locator(".chapter-board").nth(0).click();
+    await page.locator(".line-row").getByRole("button", { name: "Practice" }).click();
+    await play(page, "e2", "e4");
+    await expect(page.locator(".line-context")).toHaveText("e4 e5");
+    await play(page, "g1", "f3");
+    await expect(page.locator(".line-context")).toHaveText("e4 e5 Nf3 Nc6");
+    await play(page, "f1", "b5");
+  };
+  await start();
+  await expect(page.locator(".drill-title")).toContainText("Open · Italian");
+  await expect(page.getByText("The repertoire plays Bc4")).toBeVisible();
+  await expect(page.getByText("You played Bb5. It's from “Open · Spanish”.")).toBeVisible();
+
+  // Looking at it in Read doesn't end the session, nor lose the miss.
+  await page.getByRole("button", { name: "Open in Read" }).click();
+  await expect(page.locator(".move.current")).toHaveText("Bc4");
+  await page.getByRole("button", { name: "Go on practising" }).click();
+  await page.getByRole("button", { name: "Continue line" }).click();
+  await expect(page.getByText("3. Bc4: another move")).toBeVisible();
+  await page.getByRole("button", { name: "End session" }).click();
+
+  await page.goto("./#practice");
+  await page.getByRole("button", { name: "Chapters and lines" }).click();
+  await page.locator(".chapter-board").nth(0).click();
+  await page.locator(".line-row").getByRole("button", { name: "Practice" }).click();
+  await page.getByRole("button", { name: "Hide the line's name" }).click();
+  await expect(page.locator(".drill-title")).not.toContainText("Italian");
+  await page.getByRole("button", { name: "End session" }).click();
+  await page.goBack();
+  await start();
+  await expect(page.getByText("Bb5 is a good move, but it belongs to “Open · Spanish”. You're playing “Open · Italian”.")).toBeVisible();
+  await play(page, "f1", "c4");
+  await expect(page.getByText("clean!")).toBeVisible();
+});
+
+test("build on a board: variations, a draft that waits, and the side changed later", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await page.goto("./#repertoire/create");
+  await play(page, "e2", "e4");
+  await play(page, "e7", "e5");
+  await page.getByRole("button", { name: "Previous move" }).click();
+  await play(page, "c7", "c5");
+  await page.goto("./#dashboard");
+  await page.reload();
+  await page.goto("./#repertoire/create");
+  await expect(page.locator(".movetree .move")).toHaveText(["1. e4", "e5", "1… c5"]);
+  await page.getByRole("button", { name: "Save repertoire" }).click();
+  await expect(page.getByText("Choose which side you play")).toBeVisible();
+  await page.getByRole("button", { name: "White", exact: true }).click();
+  await page.getByLabel("Repertoire name").fill("By hand");
+  await page.getByRole("button", { name: "Save repertoire" }).click();
+  await expect(page.getByText("2 lines · you play White")).toBeVisible();
+  await page.goto("./#repertoire/create");
+  await expect(page.locator(".movetree")).toHaveCount(0);
+
+  await page.goto("./#repertoire/manage");
+  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await expect(page.getByText("Side changed")).toBeVisible();
+  await page.goto("./#practice");
+  await expect(page.getByText("2 lines · you play Black")).toBeVisible();
+});
+
+test("a PGN in Spanish is understood, and moves can be shown that way", async ({ page }) => {
+  await page.goto("./#settings/appearance");
+  await page.getByLabel("Language").selectOption("es");
+  await page.getByRole("button", { name: "Cf3 Ac4" }).click();
+  await page.goto("./#repertoire");
+  await page.getByLabel("PGN", { exact: true }).fill("1. e4 e5 2. Cf3 Cc6 3. Ab5 a6");
+  await page.getByRole("button", { name: "Blancas", exact: true }).click();
+  await page.getByRole("button", { name: "Crear repertorio" }).click();
+  await page.goto("./#read");
+  await page.getByRole("button", { name: /capítulos/i }).first().click();
+  await expect(page.locator(".line-row")).toContainText("e4 e5 Cf3 Cc6 Ab5 a6");
 });
 
 test("after a line comes the next one of the chapter, and closing goes back to it", async ({ page }) => {
@@ -121,7 +228,7 @@ test("daily packet: so many lines a day, and another one on request", async ({ p
   await page.goto("./#settings/practice");
   await page.getByLabel("Daily packet").selectOption("0");
   await page.goto("./#practice");
-  await expect(page.getByRole("button", { name: "Review all due (2)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Learn new lines (2)" })).toBeVisible();
 });
 
 test("marks the lines that carry the most weight", async ({ page }) => {
@@ -449,6 +556,7 @@ test("two tabs: neither undoes what the other does", async ({ page, context, pro
     await p.goto("./#repertoire");
     await p.getByLabel("PGN", { exact: true }).fill(pgn);
     await p.getByLabel("Repertoire name").fill(name);
+    await p.getByRole("button", { name: "White", exact: true }).click();
   };
   await add(page, "1. d4 d5", "Second");
   await add(other, "1. c4 e5", "Third");
@@ -463,7 +571,7 @@ test("two tabs: neither undoes what the other does", async ({ page, context, pro
   await page.getByRole("button", { name: "Practice lines (1)" }).first().click();
   await play(page, "e2", "e4");
   await page.getByRole("button", { name: /Good/ }).click();
-  await expect(other.getByRole("button", { name: "Review all due (2)" })).toBeVisible();
+  await expect(other.getByRole("button", { name: "Learn new lines (2)" })).toBeVisible();
 
   // Settings too: each changes a different one.
   await page.goto("./#settings/appearance");
@@ -511,7 +619,7 @@ test.describe("without an account", () => {
     await page.goto("./");
     const guide = page.getByRole("dialog");
     await expect(guide.getByRole("heading", { name: "Welcome to ChessReMind" })).toBeVisible();
-    await guide.getByRole("button", { name: "Start" }).click();
+    await guide.getByRole("button", { name: "See each part" }).click();
     const next = guide.getByRole("button", { name: "Next" });
     for (const [title, tab] of [
       ["Dashboard", "dashboard"], ["Practice", "practice"], ["Read", "read"], ["Explorer", "explorer"],
@@ -546,7 +654,7 @@ test.describe("without an account", () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("./");
     const guide = page.getByRole("dialog");
-    await guide.getByRole("button", { name: "Start" }).click();
+    await guide.getByRole("button", { name: "See each part" }).click();
     for (let i = 0; i < 8; i++) await guide.getByRole("button", { name: "Next" }).click();
     await expect(guide.getByRole("link", { name: "Sign in with Apple" })).toBeVisible();
     await expect(guide.getByRole("button", { name: "Finish" })).toBeInViewport({ ratio: 1 });
@@ -554,11 +662,23 @@ test.describe("without an account", () => {
     await expect(guide).toHaveCount(0);
   });
 
+  test("the guide lets people start with a line instead", async ({ page }) => {
+    await page.goto("./");
+    await page.getByRole("dialog").getByRole("button", { name: "Learn a line now" }).click();
+    await expect(page.getByText("New line: see it first")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.goto("./#games");
+    await expect(page.getByText("It uses your real games, so it needs an account.")).toBeVisible();
+    await page.goto("./#explorer/demo-caro/gaps");
+    await expect(page.getByText("needs an account and a connection to Lichess")).toBeVisible();
+  });
+
   test("the example can be practised, but nothing can be added or is saved", async ({ page, server }) => {
     await page.addInitScript(seenTour);
     await page.goto("./#practice");
-    await expect(page.getByRole("button", { name: "Review all due (5)" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Learn new lines (5)" })).toBeVisible();
     await page.getByRole("button", { name: "Practice lines (3)" }).click();
+    await page.getByRole("button", { name: "I already know it" }).click();
     await expect(page.locator(".line-context")).toHaveText("e4");
     await play(page, "c7", "c6");
     await expect(page.locator(".line-context")).toContainText("c6");
@@ -627,7 +747,7 @@ test("repertoires from before accounts were needed wait for their owner to sign 
 
   await page.getByRole("link", { name: "Sign in with Google" }).first().click();
   await page.waitForURL(/#dashboard$/);
-  await expect(page.getByText("to review", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("new line", { exact: false }).first()).toBeVisible();
   await page.goto("./#practice");
   await expect(page.getByRole("heading", { name: "Mine" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Italian Game" })).toHaveCount(0);
@@ -686,7 +806,7 @@ test("connect Apple to the account, come in with it, and disconnect it", async (
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.getByRole("link", { name: "Sign in with Apple" }).click();
   await page.waitForURL(/#dashboard$/);
-  await expect(page.getByRole("button", { name: "Review all due (1)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Learn new lines (1)" })).toBeVisible();
   await page.goto("./#settings/sync");
   await expect(page.getByText("tester@example.com")).toBeVisible();
   await page.getByRole("button", { name: "Disconnect" }).last().click();

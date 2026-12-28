@@ -1,7 +1,7 @@
 import { nowSrs } from "./clock";
 import { alikeTogether, byLikelihood } from "./divergence";
 import { getSettings } from "./settings";
-import { grade, isDue, type Schedule } from "./srs";
+import { grade, isDue, isNew, type Schedule } from "./srs";
 import { lineItems, onlyDue, type LineItem } from "./useStudies";
 import type { Line, Study } from "./types";
 
@@ -14,7 +14,7 @@ import type { Line, Study } from "./types";
 // A line counts once a day. What was reviewed today and is due again in some hours waits for
 // tomorrow, or the packet would never end.
 
-const started = (s: Schedule) => s.level > 0 || s.lastReview !== undefined;
+const started = (s: Schedule) => !isNew(s);
 
 function midnight(t: number, days = 0): number {
   const d = new Date(t);

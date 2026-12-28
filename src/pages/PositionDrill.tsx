@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { Board } from "../components/Board";
 import { Icon } from "../components/Icon";
-import { useT } from "../i18n";
+import { useSan, useT } from "../i18n";
 import { getSettings } from "../settings";
 import { grade } from "../srs";
 import type { Line, Study } from "../types";
@@ -22,6 +22,7 @@ export default function PositionDrill({
   onDone: () => void;
 }) {
   const t = useT();
+  const san = useSan();
   const [queue] = useState(positions);
   const [index, setIndex] = useState(0);
   const [backlog, setBacklog] = useState<PositionItem[]>([]);
@@ -121,12 +122,12 @@ export default function PositionDrill({
             </button>
           </div>
         )}
-        {answer?.ok && <span className="result correct">✓ {answer.san}</span>}
+        {answer?.ok && <span className="result correct">✓ {san(answer.san)}</span>}
         {answer && !answer.ok && (
           <div className="wrong-block">
             <span className="result wrong">
               ✕ {t("drill.linePlays")}{" "}
-              <b>{current.answers.map((a) => a.san).join(" / ")}</b>
+              <b>{current.answers.map((a) => san(a.san)).join(" / ")}</b>
             </span>
             <button className="primary big" autoFocus onClick={() => next(false)}>
               {t("common.next")}

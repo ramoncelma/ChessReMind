@@ -1,6 +1,18 @@
 import type { ReactNode } from "react";
 
 const PATHS = {
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </>
+  ),
+  "eye-off": (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <path d="M4 20 20 4" />
+    </>
+  ),
   dashboard: (
     <>
       <rect x="3" y="3" width="8" height="8" rx="1.5" />

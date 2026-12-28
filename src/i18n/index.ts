@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
-import { getSettings } from "../settings";
+import { writeSan } from "../notation";
+import { getSettings, useSettings } from "../settings";
 import en from "./en";
 import type { Lang } from "./langs";
 
@@ -65,6 +66,12 @@ export async function loadT(lang: Lang): Promise<TFn> {
 
 export const I18nContext = createContext<TFn>(makeT("en", en));
 export const useT = () => useContext(I18nContext);
+
+// Moves as the user wants to read them.
+export function useSan(): (san: string) => string {
+  const { notation, lang } = useSettings();
+  return (san) => writeSan(san, notation, lang);
+}
 
 // --- Formatting -------------------------------------------------------------------
 

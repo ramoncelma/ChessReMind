@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { numberedMoves, positionKey } from "../../chessUtil";
 import { Board } from "../../components/Board";
-import { useT } from "../../i18n";
+import { useSan, useT } from "../../i18n";
 import { getSettings } from "../../settings";
 import type { Line } from "../../types";
 import type { GameProps } from "../Games";
@@ -14,6 +14,7 @@ type Phase = "asking" | "wrong" | "shown" | "right" | "reply" | "over";
 export default function GuessTheMove(props: GameProps) {
   const { study, startMove, onExit } = props;
   const t = useT();
+  const san = useSan();
   const side = study.orientation === "white" ? "w" : "b";
   const [pool] = useState(() => eligibleLines(props));
   const pick = (not?: Line): Line | undefined => {
@@ -81,9 +82,13 @@ export default function GuessTheMove(props: GameProps) {
   return (
     <GameFrame title={t("games.guess")} {...score} onExit={onExit}>
       <p className="line-context">
-        {numberedMoves(line.moves.slice(0, asking ? ply : ply + 1).map((m) => m.san))}
+        {numberedMoves(line.moves.slice(0, asking ? ply : ply + 1).map((m) => san(m.san)))}
       </p>
-      <Board fen={fen} orientation={study.orientation} onMove={asking ? onMove : undefined} />
+      <Board
+        fen={fen}
+        orientation={study.orientation}
+        lastMove={line.moves[asking ? ply - 1 : phase === "reply" ? ply + 1 : ply]}
+        onMove={asking ? onMove : undefined} />
       <div className="drill-status" aria-live="polite">
         {phase === "asking" && <span className="turn-pill">{t("games.yourMove")}</span>}
         {phase === "wrong" && (
@@ -96,10 +101,10 @@ export default function GuessTheMove(props: GameProps) {
           <div className="wrong-block">
             <span className={`result ${phase === "shown" ? "wrong" : "correct"}`}>
               {phase === "shown"
-                ? `${t("drill.linePlays")} ${move.san}`
+                ? `${t("drill.linePlays")} ${san(move.san)}`
                 : phase === "over"
                   ? t("games.lineOver")
-                  : `✓ ${move.san}`}
+                  : `✓ ${san(move.san)}`}
             </span>
             <div className="row wrong-actions wrap">
               <button className="primary" onClick={another}>

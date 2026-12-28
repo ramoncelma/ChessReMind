@@ -18,7 +18,7 @@ export interface PgnTree {
   children: PgnNode[];
 }
 
-const TOKEN =
+export const TOKEN =
   /(\{[^}]*\}?)|([()])|(\$\d+)|(1-0|0-1|1\/2-1\/2|\*)|(\d+\s*(?:\.+|…))|([^\s(){}]+)/g;
 
 export class PgnError extends Error {
@@ -48,7 +48,11 @@ function cleanComment(raw: string): string {
 }
 
 function sanitizeSan(token: string): string {
-  return token.replace(/[!?]+/g, "").replace(/^0-0-0/, "O-O-O").replace(/^0-0/, "O-O");
+  return token
+    .replace(/[!?]+/g, "")
+    .replace(/[♔-♟]/g, (c) => "KQRBN"["♔♕♖♗♘♚♛♜♝♞".indexOf(c) % 5] ?? "")
+    .replace(/^0-0-0/, "O-O-O")
+    .replace(/^0-0/, "O-O");
 }
 
 interface Cursor {

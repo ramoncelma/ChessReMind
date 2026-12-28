@@ -2,6 +2,7 @@ import { Board } from "../../components/Board";
 import { pieceUrl } from "../../pieces";
 import { Field, Segmented } from "../../components/ui";
 import { LANGS, useT, type Lang } from "../../i18n";
+import { writeSan } from "../../notation";
 import { PIECE_CREDITS } from "../../pieceCredits";
 import { BOARD_THEMES, PIECE_SETS, updateSettings, useSettings } from "../../settings";
 
@@ -51,6 +52,17 @@ export function Appearance() {
             { value: "likely", label: t("settings.viewLikely") },
           ]}
           onChange={(chapterView) => updateSettings({ chapterView })}
+        />
+      </section>
+      <section>
+        <h3 className="section-label">{t("settings.notation")}</h3>
+        <Segmented
+          label={t("settings.notation")}
+          value={s.notation}
+          options={(["english", "local", "figurine"] as const)
+            .filter((v) => v !== "local" || s.lang !== "en")
+            .map((v) => ({ value: v, label: writeSan("Nf3 Bc4", v, s.lang) }))}
+          onChange={(notation) => updateSettings({ notation })}
         />
       </section>
       <div className="preview">

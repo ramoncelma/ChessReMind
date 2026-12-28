@@ -12,7 +12,7 @@ import {
   updateManualGames,
   type RealGame,
 } from "../games";
-import { useT, type Key } from "../i18n";
+import { useSan, useT, type Key } from "../i18n";
 import { go, up } from "../route";
 import { SPEEDS, useSettings } from "../settings";
 import type { Study } from "../types";
@@ -28,6 +28,7 @@ export default function RealGames({
   onSettings: () => void;
 }) {
   const t = useT();
+  const san = useSan();
   const settings = useSettings();
   const [games, setGames] = useState<RealGame[]>([]);
   const [manual, setManual] = useState<RealGame[]>([]);
@@ -251,8 +252,8 @@ export default function RealGames({
                       <span className="grow">
                         {t("rg.deviatedAt", {
                           n: d.fullmove,
-                          played: d.played,
-                          expected: d.expected.join(" / "),
+                          played: san(d.played),
+                          expected: d.expected.map(san).join(" / "),
                         })}
                         <span className="muted small block">{meta(d.game)}</span>
                       </span>

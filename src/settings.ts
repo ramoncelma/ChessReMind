@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { setVacationStart } from "./clock";
 import { markDirty } from "./dirty";
 import { LANG_IDS, detectLang, type Lang } from "./i18n/langs";
+import type { Notation } from "./notation";
 
 export interface BoardTheme {
   id: string;
@@ -133,6 +134,9 @@ export interface Settings {
   engineArrows: boolean;
   localEngine: boolean; // analyse here what Lichess hasn't analysed
   replayFromStartOnMiss: boolean;
+  showLineTitle: boolean; // while practising; see `LineDrill`
+  teachNewLines: boolean; // show a line before asking it for the first time
+  notation: Notation;
   vacationStartedAt: number | null;
   dailyLines: number; // size of the daily packet, 0 = none; see `plan.ts`
   dailyOrder: DailyOrder;
@@ -180,6 +184,9 @@ const DEFAULTS: Settings = {
   engineArrows: true,
   localEngine: true,
   replayFromStartOnMiss: false,
+  showLineTitle: true,
+  teachNewLines: true,
+  notation: "english",
   vacationStartedAt: null,
   dailyLines: 0,
   dailyOrder: "likely",
@@ -299,6 +306,9 @@ export function sanitizeSettings(raw: unknown): Settings {
     engineArrows: bool(r.engineArrows, d.engineArrows),
     localEngine: bool(r.localEngine, d.localEngine),
     replayFromStartOnMiss: bool(r.replayFromStartOnMiss, false),
+    showLineTitle: bool(r.showLineTitle, d.showLineTitle),
+    teachNewLines: bool(r.teachNewLines, d.teachNewLines),
+    notation: oneOf<Notation>(r.notation, ["english", "local", "figurine"], d.notation),
     vacationStartedAt:
       typeof r.vacationStartedAt === "number" ? r.vacationStartedAt : null,
     dailyLines: Math.round(num(r.dailyLines, d.dailyLines, 0, 500)),

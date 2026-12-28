@@ -6,11 +6,13 @@ export default function ReadList({
   studies,
   onRead,
   onImport,
+  onBoard,
   onExplore,
 }: {
   studies: Study[];
   onRead: (id: string) => void;
   onImport: () => void;
+  onBoard: () => void;
   onExplore: (studyId: string, sans: string[]) => void;
 }) {
   const t = useT();
@@ -21,6 +23,7 @@ export default function ReadList({
         text={t("read.nothingSub")}
         action={t("box.import")}
         onAction={onImport}
+        onBoard={onBoard}
       />
     );
   return (

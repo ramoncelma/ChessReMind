@@ -127,6 +127,18 @@ export function Preferences({ actions }: { actions: StudyActions }) {
         onChange={(v) => updateSettings({ positionMissResetsLine: v })}
       />
       <Toggle
+        title={t("pref.teach")}
+        help={t("pref.teachHelp")}
+        checked={s.teachNewLines}
+        onChange={(v) => updateSettings({ teachNewLines: v })}
+      />
+      <Toggle
+        title={t("pref.title")}
+        help={t("pref.titleHelp")}
+        checked={s.showLineTitle}
+        onChange={(v) => updateSettings({ showLineTitle: v })}
+      />
+      <Toggle
         title={t("pref.replay")}
         help={t("pref.replayHelp")}
         checked={s.replayFromStartOnMiss}

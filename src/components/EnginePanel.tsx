@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatScore } from "../chessUtil";
 import { arrowsFromEval, type EvalOutcome } from "../engine";
-import { useT } from "../i18n";
+import { useSan, useT } from "../i18n";
 import { bestMoves } from "../localEngine";
 import { useSettings } from "../settings";
 import type { BoardArrow } from "./Board";
@@ -49,6 +49,7 @@ export function useEngine(fen: string) {
 
 export function EnginePanel({ value, analyse }: { value: State; analyse: () => void }) {
   const t = useT();
+  const san = useSan();
   return (
     <div className="engine-panel">
       <div className="engine-head">
@@ -80,7 +81,7 @@ export function EnginePanel({ value, analyse }: { value: State; analyse: () => v
         value.result.lines.map((l, i) => (
           <div className="engine-line" key={i}>
             <span className={`engine-score line-${i}`}>{formatScore(l)}</span>
-            <span className="engine-pv">{l.pv.slice(0, 8).join(" ")}</span>
+            <span className="engine-pv">{l.pv.slice(0, 8).map(san).join(" ")}</span>
           </div>
         ))}
     </div>

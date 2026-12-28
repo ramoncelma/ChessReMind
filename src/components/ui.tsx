@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { formatPct } from "../coverage";
-import { levelInterval, levelName, useT, type Key } from "../i18n";
+import { levelInterval, levelName, useSan, useT, type Key } from "../i18n";
 import { retention } from "../stats";
 import { explorerAuthFailed, getJobStatus } from "../studyJobs";
 import type { Line, Orientation, Study } from "../types";
@@ -37,12 +37,15 @@ export function EmptyState({
   text,
   action,
   onAction,
+  onBoard,
 }: {
   title: string;
   text: string;
   action?: string;
   onAction?: () => void;
+  onBoard?: () => void; // for who has no PGN
 }) {
+  const t = useT();
   return (
     <div className="page center">
       <h2>{title}</h2>
@@ -52,6 +55,7 @@ export function EmptyState({
           {action}
         </button>
       )}
+      {onBoard && <button onClick={onBoard}>{t("welcome.board")}</button>}
     </div>
   );
 }
@@ -63,7 +67,7 @@ export function Segmented<T extends string | number>({
   compact,
   label,
 }: {
-  value: T;
+  value: T | null; // null: nothing chosen yet
   options: { value: T; label: ReactNode }[];
   onChange: (v: T) => void;
   compact?: boolean;
@@ -185,7 +189,7 @@ export function LevelBadge({ level }: { level: number }) {
   return (
     <span className="lvl-badge" title={levelName(t, level) + (every && ` · ${every}`)}>
       <LevelDot level={level} />
-      {level === 0 ? t("level.new") : `L${level}`}
+      {level === 0 ? t("level.badgeNew") : t("lvl.other", { n: level })}
     </span>
   );
 }
@@ -354,7 +358,8 @@ export function KeyMark() {
 
 // A line's moves: the part it shares with its neighbours is dimmed.
 export function LineText({ line, shared }: { line: Line; shared: number }) {
-  const sans = line.moves.map((m) => m.san);
+  const san = useSan();
+  const sans = line.moves.map((m) => san(m.san));
   const cut = Math.min(shared, sans.length);
   return (
     <>

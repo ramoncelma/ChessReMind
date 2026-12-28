@@ -1,7 +1,7 @@
 import { linkedTo, originOf } from "./lichessStudy";
 import { buildLines } from "./pgn";
 import { parsePgn, treeToPgn, type PgnNode, type PgnTree } from "./pgnTree";
-import type { Line, Study } from "./types";
+import type { Line, Orientation, Study } from "./types";
 
 // Changes to a chapter's moves and notes. The PGN is rewritten and the lines are
 // derived from it again; those that still exist keep their progress.
@@ -80,7 +80,7 @@ export function editChapter(study: Study, idx: number, edit: Edit): Study | Edit
 
 // Rebuild the nodes along a path of moves, applying `fn` to the last one.
 // Returning null removes that move and everything after it.
-function mapAt(
+export function mapAt(
   nodes: PgnNode[],
   [san, ...rest]: string[],
   fn: (n: PgnNode) => PgnNode | null,
@@ -119,3 +119,23 @@ export const removeLine =
     // Not a leaf (any more): other lines continue from here.
     return nodes.length > 0 ? tree : removeFrom(sans.slice(0, cut))(tree);
   };
+
+// The same repertoire for the other side. Its lines are built again and start from zero:
+// what was learnt were the other side's moves. Null if that side has no lines.
+export function forSide(study: Study, orientation: Orientation): Study | null {
+  if (study.orientation === orientation) return study;
+  const seen = new Set<string>();
+  const lines = study.chapters
+    .flatMap((c, i) => {
+      try {
+        return buildLines(c.pgn, orientation, i);
+      } catch {
+        return [];
+      }
+    })
+    .filter((l) => {
+      const sig = signature(l.moves);
+      return !seen.has(sig) && seen.add(sig);
+    });
+  return lines.length ? { ...study, orientation, lines, weightsVersion: undefined } : null;
+}

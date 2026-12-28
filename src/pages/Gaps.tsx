@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatScore, lossFor, numberedMoves, type Score } from "../chessUtil";
 import { BackButton, JobsLine, Segmented } from "../components/ui";
-import { formatPct } from "../coverage";
+import { formatPct, weightOf } from "../coverage";
+import { inDemo } from "../demo";
 import { lookupPair } from "../engineCache";
-import { useT } from "../i18n";
+import { useSan, useT } from "../i18n";
 import { gapsOf, wayBack, type Gap } from "../reach";
 import { go, leave } from "../route";
 import { updateSettings, useSettings } from "../settings";
@@ -18,6 +19,7 @@ const MISTAKE = 150; // centipawns the opponent loses
 // mistake, or it goes back to a line by another order. Each row says so when it's known.
 export default function Gaps({ study }: { study: Study }) {
   const t = useT();
+  const san = useSan();
   useJobs();
   const { weightRankingSource: source } = useSettings();
   const [loaded, setLoaded] = useState<string | null>(null);
@@ -60,7 +62,17 @@ export default function Gaps({ study }: { study: Study }) {
         onChange={(weightRankingSource) => updateSettings({ weightRankingSource })}
       />
       <JobsLine study={study} />
-      {gaps?.length === 0 && <p className="muted small">{t("improve.none")}</p>}
+      {gaps?.length === 0 && (
+        <p className="muted small">
+          {t(
+            study.lines.some((l) => weightOf(l, source) !== undefined)
+              ? "improve.none"
+              : inDemo()
+                ? "load.authDemo"
+                : "improve.unknown",
+          )}
+        </p>
+      )}
       <ul className="pick-list gap-list">
         {shown.map(({ gap, back }) => {
           const score = scores.get(gap.fen);
@@ -68,10 +80,10 @@ export default function Gaps({ study }: { study: Study }) {
             <li key={gap.fen}>
               <button onClick={() => go("explorer", study.id, ...gap.path, gap.san)}>
                 <span>
-                  <span className="mono">{numberedMoves(gap.path)} </span>
+                  <span className="mono">{numberedMoves(gap.path.map(san))} </span>
                   <strong className="mono">
                     {gap.path.length % 2 === 0 && `${gap.path.length / 2 + 1}. `}
-                    {gap.san}
+                    {san(gap.san)}
                   </strong>
                 </span>
                 <span className="muted small">
@@ -79,7 +91,7 @@ export default function Gaps({ study }: { study: Study }) {
                   {score && ` · SF ${formatScore(score.now)}`}
                 </span>
                 {back ? (
-                  <span className="small">{t("improve.back", { move: back })}</span>
+                  <span className="small">{t("improve.back", { move: san(back) })}</span>
                 ) : (
                   score && score.loss >= MISTAKE && (
                     <span className="small">{t("improve.mistake")}</span>

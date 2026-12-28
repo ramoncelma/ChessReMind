@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { hasReply, standOut, weightOf } from "../coverage";
 import { sharedPrefixes, sortBySan } from "../divergence";
-import { useT } from "../i18n";
+import { useSan, useT } from "../i18n";
 import { go, swap, up } from "../route";
 import { updateSettings, useSettings } from "../settings";
 import { coverageReady } from "../studyJobs";
@@ -31,12 +31,14 @@ export function chapterChoice(tab: "practice" | "read", study: Study, part?: str
 
 export function ChapterLines({
   study,
+  mode,
   choice,
   actions,
   toolbar,
   renderLine,
 }: {
   study: Study;
+  mode: string; // "Practice" or "Read": the two look alike
   choice: ReturnType<typeof chapterChoice>;
   actions: StudyActions;
   toolbar: (chapterIdx: number) => ReactNode;
@@ -44,6 +46,7 @@ export function ChapterLines({
 }) {
   const t = useT();
   const { coverageThreshold, weightRankingSource: source, chapterView, lineOrder } = useSettings();
+  const san = useSan();
   const [query, setQuery] = useState("");
   const { chapter, pick, back } = choice;
 
@@ -52,7 +55,9 @@ export function ChapterLines({
       <div className="page">
         <div className="row">
           <BackButton onClick={back} />
-          <span className="muted small">{study.name}</span>
+          <span className="muted small">
+          <strong>{mode}</strong> · {study.name}
+        </span>
         </div>
         <JobsLine study={study} />
         <Segmented
@@ -76,7 +81,7 @@ export function ChapterLines({
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const visible = words.length
     ? lines.filter((l) => {
-        const text = ` ${l.moves.map((m) => m.san).join(" ").toLowerCase()} `;
+        const text = ` ${l.moves.map((m) => `${m.san} ${san(m.san)}`).join(" ").toLowerCase()} `;
         return words.every((w) => text.includes(` ${w}`));
       })
     : lines;
@@ -86,7 +91,9 @@ export function ChapterLines({
     <div className="page">
       <div className="row">
         <BackButton onClick={back} />
-        <span className="muted small">{study.name}</span>
+        <span className="muted small">
+          <strong>{mode}</strong> · {study.name}
+        </span>
       </div>
 
       {hasOverview(study) ? (

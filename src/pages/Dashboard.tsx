@@ -2,25 +2,27 @@ import { useEffect, useMemo, useState } from "react";
 import { HeroArt } from "../components/HeroArt";
 import { Icon, type IconName } from "../components/Icon";
 import { LevelBadge, LevelDot, LevelStrip, LineText, Logo } from "../components/ui";
-import { PlanLine } from "../components/PlanLine";
+import { PlanLine, TodayButton } from "../components/PlanLine";
 import { levelInterval, levelName, useT, type Key } from "../i18n";
-import { moreItems, planDays, planOn, todayItems } from "../plan";
+import { planDays, planOn, todayItems } from "../plan";
 import { accuracy, currentStreak, forecast, linesDueOnDay, retention } from "../stats";
 import { loadReviewLog, type ReviewEntry } from "../storage";
 import type { Study } from "../types";
-import { lineItems, type LineItem } from "../useStudies";
-import type { Tab } from "../route";
+import type { LineItem } from "../useStudies";
+import { go, type Tab } from "../route";
 import { PrivacyLink, SignInButtons } from "../components/SignIn";
 import { inDemo } from "../demo";
+import { isNew } from "../srs";
 
 interface Props {
   studies: Study[];
   vacation: boolean;
   onOpen: (tab: Tab) => void;
   onStartLines: (items: LineItem[]) => void;
+  onExamples: () => void; // keep the example repertoires
 }
 
-export function Dashboard({ studies, vacation, onOpen, onStartLines }: Props) {
+export function Dashboard({ studies, vacation, onOpen, onStartLines, onExamples }: Props) {
   const t = useT();
   const [log, setLog] = useState<ReviewEntry[]>([]);
   const [scope, setScope] = useState("all");
@@ -34,7 +36,7 @@ export function Dashboard({ studies, vacation, onOpen, onStartLines }: Props) {
   const lines = inScope.flatMap((s) => s.lines);
   const here = new Set(inScope.map((s) => s.id));
   const today = todayItems(studies).filter((it) => here.has(it.studyId));
-  const more = today.length === 0 ? moreItems(inScope.flatMap((s) => lineItems(s))) : [];
+  const fresh = today.filter((it) => isNew(it.line.sched)).length;
   const due = today.length;
   // With a packet a day, the calendar is that of the packets.
   const plan = useMemo(() => (planOn() ? planDays(studies, 14) : null), [studies]);
@@ -104,6 +106,10 @@ export function Dashboard({ studies, vacation, onOpen, onStartLines }: Props) {
             <button className="primary big" onClick={() => onOpen("repertoire")}>
               {t("welcome.action")}
             </button>
+            <button onClick={() => go("repertoire", "create")}>{t("welcome.board")}</button>
+            <button className="link small" onClick={onExamples}>
+              {t("welcome.examples")}
+            </button>
           </section>
         </>
       ) : (
@@ -111,7 +117,16 @@ export function Dashboard({ studies, vacation, onOpen, onStartLines }: Props) {
           <section className="hero">
             <HeroArt />
             <p className="hero-count">
-              <strong>{due}</strong> <span>{t("dash.linesToReview", { n: due })}</span>
+              <strong>{due}</strong> <span>
+                {t(
+                  fresh === 0
+                    ? "dash.linesToReview"
+                    : fresh === due
+                      ? "dash.linesToLearn"
+                      : "dash.linesToday",
+                  { n: due },
+                )}
+              </span>
             </p>
             {studies.length > 1 && (
               <select
@@ -128,17 +143,7 @@ export function Dashboard({ studies, vacation, onOpen, onStartLines }: Props) {
                 ))}
               </select>
             )}
-            <button
-              className="primary big"
-              disabled={due + more.length === 0}
-              onClick={() => onStartLines(due > 0 ? today : more)}
-            >
-              {more.length > 0
-                ? t("plan.more", { n: more.length })
-                : due === 0
-                  ? t("practice.allCaught")
-                  : t(planOn() ? "plan.today" : "practice.reviewAllDue", { n: due })}
-            </button>
+            <TodayButton studies={inScope} all={studies} onStart={onStartLines} />
             <PlanLine studies={studies} />
           </section>
 

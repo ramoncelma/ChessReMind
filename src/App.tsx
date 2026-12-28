@@ -6,6 +6,7 @@ import { listPath } from "./components/ChapterLines";
 import { SignInWall } from "./components/SignIn";
 import { TourCard } from "./components/TourCard";
 import { Logo, toast, Toasts } from "./components/ui";
+import { uuid } from "./chessUtil";
 import { inDemo, setDemo } from "./demo";
 import { demoStudies } from "./demoStudies";
 import { I18nContext, loadT, useT, type Key, type TFn } from "./i18n";
@@ -13,7 +14,7 @@ import { finishLichessLogin, type LoginResult } from "./lichessAuth";
 import { Dashboard } from "./pages/Dashboard";
 import { Practice } from "./pages/Practice";
 import { updateReminder } from "./reminder";
-import { go, leave, TABS, useRoute, type Tab } from "./route";
+import { go, leave, TABS, up, useRoute, type Tab } from "./route";
 import { useSettings } from "./settings";
 import { hasStoredStudies, loadReviewLog } from "./storage";
 import { openDemo } from "./studyStore";
@@ -32,8 +33,8 @@ const Games = lazy(() => import("./pages/Games"));
 const Settings = lazy(() => import("./pages/settings/Settings"));
 
 type Drill =
-  | { kind: "line"; items: LineItem[] }
-  | { kind: "position"; positions: PositionItem[] };
+  | { kind: "line"; id: number; items: LineItem[] }
+  | { kind: "position"; id: number; positions: PositionItem[] };
 
 // Once per page load, outside React so StrictMode can't run it twice.
 const login = finishLichessLogin();
@@ -110,7 +111,7 @@ const NAV: Record<(typeof TABS)[number], { icon: IconName; label: Key }> = {
   settings: { icon: "settings", label: "nav.settings" },
 };
 // On phones only these fit in the bar; the rest sit behind "More".
-const MAIN: readonly Tab[] = ["dashboard", "practice", "read", "explorer"];
+const MAIN: readonly Tab[] = ["dashboard", "practice", "read", "repertoire"];
 
 function Shell() {
   const t = useT();
@@ -133,10 +134,16 @@ function Shell() {
   }, []);
   const tour = useTour(inDemo() ? kept === false : studies?.length === 0);
 
-  // Leaving the drill screen by any route (including "back") ends the session.
+  // Leaving the drill screen by any route (including "back") ends the session, except to
+  // look at a line in Read: it waits there, out of sight, until the user comes back.
+  const [aside, setAside] = useState(false);
   useEffect(() => {
-    if (tab !== "drill") setDrill(null);
-  }, [tab]);
+    if (tab === "drill") setAside(false);
+    else if (!(aside && tab === "read")) {
+      setDrill(null);
+      setAside(false);
+    }
+  }, [tab, aside]);
 
   // New screens start at the top; going back returns to where the user was.
   useLayoutEffect(() => {
@@ -165,12 +172,12 @@ function Shell() {
 
   const startLines = (items: LineItem[]) => {
     if (items.length === 0) return;
-    setDrill({ kind: "line", items });
+    setDrill({ kind: "line", id: Date.now(), items });
     go("drill");
   };
   const startPositions = (positions: PositionItem[]) => {
     if (positions.length === 0) return;
-    setDrill({ kind: "position", positions });
+    setDrill({ kind: "position", id: Date.now(), positions });
     go("drill");
   };
   const openRead = (id: string, lineId?: string) => {
@@ -179,32 +186,49 @@ function Shell() {
     if (line) go("read", id, line.chapterIdx, line.id);
     else if (study) go("read", ...listPath(study));
   };
+  const readFromDrill = (id: string, lineId: string, ply: number) => {
+    const line = studies.find((s) => s.id === id)?.lines.find((l) => l.id === lineId);
+    if (!line) return;
+    setAside(true);
+    go("read", id, line.chapterIdx, lineId, ply);
+  };
   const openExplorer = (studyId: string, sans: string[]) =>
     go("explorer", studyId, ...sans);
 
   const readingStudy = studies.find((s) => s.id === path[0]);
+  // The guide offers it to who wants to start by playing.
+  const first = studies[0]?.lines.find((l) => !l.paused);
+  const firstLine = first && { studyId: studies[0].id, line: first };
   const toImport = () => go("repertoire");
+  const toBoard = () => go("repertoire", "create");
   const inDrill = tab === "drill" && drill !== null;
   const shown: Tab = tab === "drill" && !drill ? "dashboard" : tab;
 
-  const screen = () => {
-    if (inDrill)
-      return drill.kind === "line" ? (
+  const session = drill && (inDrill || aside) && (
+    <div className="session" hidden={!inDrill}>
+      {drill.kind === "line" ? (
         <LineDrill
+          key={drill.id}
           items={drill.items}
           studies={studies}
           updateLine={actions.updateLine}
-          onOpenRead={openRead}
+          onOpenRead={readFromDrill}
           onDone={leave}
+          active={inDrill}
         />
       ) : (
         <PositionDrill
+          key={drill.id}
           positions={drill.positions}
           studies={studies}
           updateLine={actions.updateLine}
           onDone={leave}
         />
-      );
+      )}
+    </div>
+  );
+
+  const screen = () => {
     switch (shown) {
       case "practice":
         return (
@@ -215,6 +239,7 @@ function Shell() {
             onStartLines={startLines}
             onStartPositions={startPositions}
             onImport={toImport}
+            onBoard={toBoard}
           />
         );
       case "read":
@@ -232,6 +257,7 @@ function Shell() {
             studies={studies}
             onRead={(id) => openRead(id)}
             onImport={toImport}
+            onBoard={toBoard}
             onExplore={openExplorer}
           />
         );
@@ -253,7 +279,7 @@ function Shell() {
           />
         );
       case "games":
-        return <Games studies={studies} path={path} onImport={toImport} />;
+        return <Games studies={studies} path={path} onImport={toImport} onBoard={toBoard} />;
       case "repertoire":
         if (inDemo()) return <SignInWall title="nav.repertoire" text="demo.wall.repertoire" />;
         return (
@@ -272,6 +298,16 @@ function Shell() {
             studies={studies}
             onOpen={go}
             onStartLines={startLines}
+            onExamples={() =>
+              demoStudies(t).forEach((s) =>
+                actions.addStudy({
+                  ...s,
+                  id: uuid(),
+                  createdAt: Date.now(),
+                  lines: s.lines.map((l) => ({ ...l, id: uuid() })),
+                }),
+              )
+            }
             vacation={vacation}
           />
         );
@@ -290,11 +326,24 @@ function Shell() {
         <UpdateBanner />
         <SyncBanner onOpenSettings={() => go("settings", "sync")} />
         {kept && <KeptDataBanner />}
-        <ErrorBoundary key={shown + String(inDrill)}>
-          <Suspense fallback={<div className="page center muted">…</div>}>
-            {screen()}
-          </Suspense>
-        </ErrorBoundary>
+        {aside && !inDrill && drill && (
+          <p className="banner info">
+            {t("drill.waiting")}{" "}
+            <button className="link inline" onClick={() => up("drill")}>
+              {t("drill.goBack")}
+            </button>
+          </p>
+        )}
+        {session && (
+          <ErrorBoundary key="session">
+            <Suspense fallback={<div className="page center muted">…</div>}>{session}</Suspense>
+          </ErrorBoundary>
+        )}
+        {!inDrill && (
+          <ErrorBoundary key={shown}>
+            <Suspense fallback={<div className="page center muted">…</div>}>{screen()}</Suspense>
+          </ErrorBoundary>
+        )}
       </main>
       {!inDrill && (
         <Nav
@@ -304,7 +353,16 @@ function Shell() {
           toured={tour.step === null ? null : (STEPS[tour.step].points ?? STEPS[tour.step].tab)}
         />
       )}
-      {tour.step !== null && <TourCard tour={tour} step={tour.step} />}
+      {tour.step !== null && (
+        <TourCard
+          tour={tour}
+          step={tour.step}
+          onTry={firstLine && (() => {
+            tour.close();
+            startLines([firstLine]);
+          })}
+        />
+      )}
     </div>
   );
 }

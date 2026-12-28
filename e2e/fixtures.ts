@@ -126,6 +126,13 @@ export const seenTour = () => {
   if (location.protocol !== "about:") localStorage.setItem("chessmemo.tourSeen", "1");
 };
 
+// New lines are asked at once, without showing them first; what shows them has its own test.
+const noLessons = () => {
+  const key = "chessmemo.settings";
+  if (location.protocol !== "about:" && !localStorage.getItem(key))
+    localStorage.setItem(key, JSON.stringify({ teachNewLines: false }));
+};
+
 // Every test starts with an account and past the guide, unless it says `visitor: true`.
 // Every test fails on page errors, blocked resources or unexpected hosts.
 export const test = base.extend<{ problems: string[]; server: TestServer; visitor: boolean }>({
@@ -148,6 +155,7 @@ export const test = base.extend<{ problems: string[]; server: TestServer; visito
     watch(page, problems);
     if (!visitor) {
       await page.addInitScript(seenTour);
+      await page.addInitScript(noLessons);
       await page.goto("./auth/google");
       await expect(page.getByText("Start in three steps")).toBeVisible();
     }
@@ -163,6 +171,7 @@ export async function importPgn(page: Page, pgn = PGN, name = "My openings") {
   await page.goto("./#repertoire");
   await page.getByLabel("PGN", { exact: true }).fill(pgn);
   await page.getByLabel("Repertoire name").fill(name);
+  await page.getByRole("button", { name: "White", exact: true }).click();
   await page.getByRole("button", { name: "Create repertoire" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
 }

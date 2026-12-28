@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { chapterChoice, ChapterLines, listPath } from "../components/ChapterLines";
 import { EmptyState, LevelBadge, StudyCard, TotalLines } from "../components/ui";
 import { WeightTags } from "../components/WeightTags";
-import { PlanLine } from "../components/PlanLine";
-import { useT } from "../i18n";
-import { moreItems, planOn, todayItems } from "../plan";
+import { PlanLine, TodayButton } from "../components/PlanLine";
+import { useSan, useT } from "../i18n";
+import { moreItems, todayItems } from "../plan";
 import { go } from "../route";
 import { isDue } from "../srs";
 import type { Study } from "../types";
@@ -31,10 +31,11 @@ interface Props {
   onStartLines: (items: LineItem[]) => void;
   onStartPositions: (positions: PositionItem[]) => void;
   onImport: () => void;
+  onBoard: () => void;
 }
 
 export function Practice(props: Props) {
-  const { studies, path, onStartLines, onImport } = props;
+  const { studies, path, onStartLines, onImport, onBoard } = props;
   const t = useT();
   const open = studies.find((s) => s.id === path[0]);
 
@@ -45,27 +46,16 @@ export function Practice(props: Props) {
         text={t("practice.nothingSub")}
         action={t("box.import")}
         onAction={onImport}
+        onBoard={onBoard}
       />
     );
 
   if (open) return <ChapterPractice {...props} study={open} />;
 
-  const due = todayItems(studies);
-  const more = due.length === 0 ? moreItems(studies.flatMap((s) => lineItems(s))) : [];
   return (
     <div className="page wide-page">
       <h2>{t("practice.title")}</h2>
-      <button
-        className="primary big"
-        disabled={due.length + more.length === 0}
-        onClick={() => onStartLines(due.length > 0 ? due : more)}
-      >
-        {more.length > 0
-          ? t("plan.more", { n: more.length })
-          : due.length === 0
-            ? t("practice.allCaught")
-            : t(planOn() ? "plan.today" : "practice.reviewAllDue", { n: due.length })}
-      </button>
+      <TodayButton studies={studies} all={studies} onStart={onStartLines} />
       <PlanLine studies={studies} />
       <TotalLines studies={studies} />
       <div className="study-grid">
@@ -131,6 +121,7 @@ function ChapterPractice(props: Props & { study: Study }) {
   return (
     <ChapterLines
       study={study}
+      mode={t("practice.title")}
       choice={choice}
       actions={actions}
       toolbar={(idx) => <Modes {...props} items={lineItems(study, idx)} />}
@@ -177,6 +168,7 @@ function WeightTrace({
   source: Source;
 }) {
   const t = useT();
+  const san = useSan();
   useJobs();
   const [steps, setSteps] = useState<WeightTraceStep[] | null>(null);
   useEffect(() => {
@@ -210,7 +202,7 @@ function WeightTrace({
             <tr key={s.ply} className={s.status === "ok" || s.status === "rare" ? "" : "trace-broken"}>
               <td>
                 {Math.floor(s.ply / 2) + 1}
-                {s.ply % 2 ? "…" : "."} {s.san}
+                {s.ply % 2 ? "…" : "."} {san(s.san)}
               </td>
               <td>{s.count?.toLocaleString(t.lang) ?? "—"}</td>
               <td>{s.total?.toLocaleString(t.lang) ?? "—"}</td>

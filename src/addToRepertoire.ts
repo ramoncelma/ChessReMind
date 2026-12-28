@@ -1,6 +1,7 @@
 import { uuid } from "./chessUtil";
+import { inEnglish } from "./notation";
 import { buildLines, chapterNameFromPgn, splitPgn, studyNameFromPgn } from "./pgn";
-import type { Speed } from "./settings";
+import { getSettings, type Speed } from "./settings";
 import type { Line, Orientation, Study } from "./types";
 import type { StudyActions } from "./useStudies";
 
@@ -33,7 +34,7 @@ export function addPgn(
   actions: StudyActions,
   names: { study: string; chapter: (n: number) => string },
 ): AddResult {
-  const games = splitPgn(text);
+  const games = splitPgn(text).map((g) => inEnglish(g, getSettings().lang));
   const { existing, chapter } = target;
 
   if (existing && chapter !== "new") {

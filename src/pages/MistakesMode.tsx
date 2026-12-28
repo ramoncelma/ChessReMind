@@ -4,7 +4,7 @@ import { normSan, shuffled } from "../chessUtil";
 import { Board } from "../components/Board";
 import { BackButton, EmptyState } from "../components/ui";
 import type { RealGame } from "../games";
-import { useT } from "../i18n";
+import { useSan, useT } from "../i18n";
 import type { Orientation } from "../types";
 
 export interface DeviationRef {
@@ -36,6 +36,7 @@ export function MistakesMode({
   onBack: () => void;
 }) {
   const t = useT();
+  const show = useSan();
   const [order] = useState(() =>
     shuffled(deviations).flatMap((d) => {
       const fen = positionOf(d);
@@ -100,7 +101,7 @@ export function MistakesMode({
           <div className="wrong-block">
             <span className={`result ${phase === "right" ? "correct" : "wrong"}`}>
               {phase === "right" ? "✓ " : `${t("drill.linePlays")} `}
-              {dev.expected.join(" / ")}
+              {dev.expected.map(show).join(" / ")}
             </span>
             <button
               className="primary big"

@@ -14,6 +14,7 @@ interface Props {
   // Omit for a read-only board. Return false to reject the move.
   onMove?: (from: string, to: string) => boolean;
   hintSquare?: string;
+  lastMove?: { from: string; to: string }; // tinted
   arrows?: BoardArrow[];
 }
 
@@ -35,7 +36,7 @@ function renderers(set: PieceSet): PieceRenderObject {
   return out;
 }
 
-export function Board({ fen, orientation, onMove, hintSquare, arrows }: Props) {
+export function Board({ fen, orientation, onMove, hintSquare, lastMove, arrows }: Props) {
   const t = useT();
   const { boardThemeId, pieceSet } = useSettings();
   const [selected, setSelected] = useState<Square | null>(null);
@@ -66,6 +67,9 @@ export function Board({ fen, orientation, onMove, hintSquare, arrows }: Props) {
   }
 
   const squareStyles: Record<string, CSSProperties> = {};
+  if (lastMove)
+    for (const sq of [lastMove.from, lastMove.to])
+      squareStyles[sq] = { background: "rgba(255, 213, 0, 0.42)" };
   if (hintSquare)
     squareStyles[hintSquare] = {
       boxShadow: "inset 0 0 0 4px rgba(240, 180, 0, 0.9)",

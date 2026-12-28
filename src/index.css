@@ -1140,7 +1140,7 @@ details summary {
   border-radius: 50%;
 }
 .lvl-0 { background: #8a98a8; }
-.lvl-1 { background: #e23b56; }
+.lvl-1 { background: #a77bd0; }
 .lvl-2 { background: #f0701f; }
 .lvl-3 { background: #f0a30a; }
 .lvl-4 { background: #d4c215; }
@@ -1591,6 +1591,74 @@ button.no {
 button.yes { color: var(--good); border-color: var(--good); }
 button.no { color: var(--bad); border-color: var(--bad); }
 
+/* On a computer, leave room under the board for what there is to read and press. */
+@media (min-width: 720px) {
+  .drill .board-wrap {
+    max-width: clamp(320px, calc(100dvh - 380px), 560px);
+  }
+}
+.session[hidden] {
+  display: none;
+}
+.drill-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.drill-title button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.retry-banner.new {
+  background: var(--info-bg);
+  color: var(--text);
+}
+.awaiting-row .rule {
+  flex-basis: 100%;
+  text-align: center;
+}
+.grade small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.line-notes,
+.missed-lines {
+  width: 100%;
+  text-align: left;
+}
+.line-notes dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  font-size: 0.92rem;
+}
+.line-notes dt {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.missed-lines ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.missed-lines li {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.cat-label {
+  flex-basis: 100%;
+}
+
 /* --- Reading and explorer ------------------------------------------------------------------ */
 
 .read-page,
@@ -1824,6 +1892,23 @@ button.no { color: var(--bad); border-color: var(--bad); }
   padding: 8px 12px;
   text-align: left;
   overflow-wrap: anywhere;
+}
+
+/* On a narrow screen the moves go right under the board, before the figures. */
+@media (max-width: 1079px) {
+  .read-layout .read-board {
+    display: contents;
+  }
+  .read-layout .read-panel {
+    order: 1;
+    max-height: 34dvh;
+    overflow-y: auto;
+  }
+  .read-layout .position-info,
+  .read-layout .engine-panel,
+  .read-layout .read-board > .danger {
+    order: 2;
+  }
 }
 
 @media (min-width: 1080px) {

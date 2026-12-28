@@ -1,4 +1,4 @@
-import { rebuildLines } from "./chapterEdit";
+import { forSide, rebuildLines } from "./chapterEdit";
 import { linkedTo, originOf } from "./lichessStudy";
 import { buildLines } from "./pgn";
 import { mergeTrees, parsePgn, treeToPgn, type PgnNode } from "./pgnTree";
@@ -156,6 +156,13 @@ function moreRecent(a: Line, b: Line): Line {
 }
 
 function mergeStudy(a: Study, b: Study, base?: Study): Study {
+  if (a.orientation !== b.orientation) {
+    // Changed on one of them: that one wins, and the other's progress was with the other side.
+    const side = pick(a.orientation, b.orientation, base?.orientation);
+    const [x, y] = [forSide(a, side), forSide(b, side)];
+    if (!x || !y) return a.orientation === side ? a : b;
+    return mergeStudy(x, y, (base && forSide(base, side)) ?? undefined);
+  }
   const none = (s: Study) => s.chapters.map(() => -1);
   const [oldA, oldB] = [a, b].map((s) => (base ? matchChapters(s, base) : none(s)));
   const direct = matchChapters(a, b);

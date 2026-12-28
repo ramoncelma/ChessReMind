@@ -3,11 +3,11 @@ import { Chess } from "chess.js";
 import { normSan, numberedMoves, positionKey, formatScore } from "../chessUtil";
 import { Board } from "../components/Board";
 import { Icon } from "../components/Icon";
-import { ExplorerRow } from "../components/PositionInfo";
+import { ExplorerRows } from "../components/PositionInfo";
 import { EvalTag, WdbBar } from "../components/WeightTags";
 import { formatPct } from "../coverage";
 import { lookupEval, type CachedEval } from "../engineCache";
-import { useT } from "../i18n";
+import { useSan, useT } from "../i18n";
 import { lichessAnalysisUrl } from "../lichess";
 import { go } from "../route";
 import type { Orientation, Study } from "../types";
@@ -50,6 +50,7 @@ export default function Explorer(props: Props) {
 
 function FreeBoard({ studies, start }: Props) {
   const t = useT();
+  const san = useSan();
   const [studyId, setStudyId] = useState(start?.studyId ?? studies[0]?.id ?? "");
   const [path, setPath] = useState(() => replay(start?.sans ?? []));
   const [flipped, setFlipped] = useState(false);
@@ -59,6 +60,10 @@ function FreeBoard({ studies, start }: Props) {
   const orientation: Orientation = flipped ? (own === "white" ? "black" : "white") : own;
   const fen = path.at(-1)?.fen ?? START_FEN;
   const sans = path.map((p) => p.san);
+  const lastMove = useMemo(() => {
+    const m = new Chess(path.at(-2)?.fen);
+    return path.length ? m.move(path.at(-1)!.san) : undefined;
+  }, [path]);
 
   function play(move: string | { from: string; to: string }): boolean {
     const chess = new Chess(fen);
@@ -122,6 +127,7 @@ function FreeBoard({ studies, start }: Props) {
           <Board
             fen={fen}
             orientation={orientation}
+            lastMove={lastMove}
             onMove={(from, to) => play({ from, to })}
           />
           <div className="read-controls">
@@ -160,7 +166,7 @@ function FreeBoard({ studies, start }: Props) {
               Lichess <Icon name="external" size={16} />
             </a>
           </div>
-          <p className="line-context">{numberedMoves(sans) || t("common.startingPosition")}</p>
+          <p className="line-context">{numberedMoves(sans.map(san)) || t("common.startingPosition")}</p>
         </div>
 
         <div className="explorer-panel">
@@ -211,6 +217,7 @@ function Moves({
   onPlay: (san: string) => boolean;
 }) {
   const t = useT();
+  const san = useSan();
   const pos = usePosition(fen);
   const gm = pos.gm.status === "ready" ? pos.gm.data : undefined;
   const lichess = pos.lichess.status === "ready" ? pos.lichess.data : undefined;
@@ -259,8 +266,7 @@ function Moves({
   return (
     <section>
       <div className="position-info">
-        <ExplorerRow source="gm" data={pos.gm} />
-        <ExplorerRow source="lichess" data={pos.lichess} />
+        <ExplorerRows gm={pos.gm} lichess={pos.lichess} />
         <div className="position-row">
           <span className="tag-src">SF</span>
           {pos.score.status === "ready" ? (
@@ -291,7 +297,7 @@ function Moves({
                   <td className="rep-cell">{r.lines ? "✓" : ""}</td>
                   <td>
                     <button className="link move-btn" onClick={() => onPlay(r.san)}>
-                      {r.san}
+                      {san(r.san)}
                     </button>
                   </td>
                   <td className="score-cell">{r.lines || ""}</td>
@@ -355,6 +361,7 @@ function Continuations({
   onPick: (rest: string[]) => void;
 }) {
   const t = useT();
+  const san = useSan();
   const [all, setAll] = useState(false);
   const shown = all ? through : through.slice(0, 8);
   return (
@@ -365,7 +372,7 @@ function Continuations({
         {shown.map(({ line, rest }) => (
           <li key={line.id}>
             <button onClick={() => onPick(rest)}>
-              <span className="mono">{rest.join(" ")}</span>
+              <span className="mono">{rest.map(san).join(" ")}</span>
               <span className="muted small">{study.chapters[line.chapterIdx]?.name}</span>
             </button>
           </li>
