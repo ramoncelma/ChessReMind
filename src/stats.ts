@@ -27,6 +27,10 @@ export function retention(lines: Line[]): Retention {
   };
 }
 
+// Those `retention` counts at a level: the top one takes any above it, from when there were more.
+export const atLevel = (lines: Line[], level: number): Line[] =>
+  lines.filter((l) => Math.min(l.sched.level, getMaxLevel()) === level);
+
 export interface TimeSummary {
   n: number;
   avg: number;

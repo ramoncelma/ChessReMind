@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { HeroArt } from "../components/HeroArt";
 import { Icon, type IconName } from "../components/Icon";
-import { LevelBadge, LevelDot, LevelStrip, LineText, Logo } from "../components/ui";
+import { Levels } from "../components/Levels";
+import { LevelBadge, LineText, Logo } from "../components/ui";
 import { PlanLine, TodayButton } from "../components/PlanLine";
-import { levelInterval, levelName, useT, type Key } from "../i18n";
+import { useT, type Key } from "../i18n";
 import { planDays, planOn, todayItems } from "../plan";
 import { accuracy, currentStreak, forecast, linesDueOnDay, retention } from "../stats";
 import { loadReviewLog, type ReviewEntry } from "../storage";
@@ -202,19 +203,7 @@ export function Dashboard({ studies, vacation, onOpen, onStartLines, onExamples 
 
           <section className="dash-levels">
             <h3 className="section-label">{t("dash.levels")}</h3>
-            <div className="level-list">
-              <LevelStrip lines={lines} />
-              {r.levels.map((n, i) => (
-                <div key={i} className="level-item">
-                  <LevelDot level={i} />
-                  <span className="level-name">
-                    {levelName(t, i)}
-                    {i > 0 && <span className="muted small"> · {levelInterval(t, i)}</span>}
-                  </span>
-                  <span className="level-count">{n}</span>
-                </div>
-              ))}
-            </div>
+            <Levels studies={inScope} onStart={onStartLines} />
           </section>
         </div>
       )}

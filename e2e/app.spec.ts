@@ -554,11 +554,30 @@ test("a line is archived and restored, even the last one of a chapter", async ({
   await expect(page.getByText(/Archived lines/)).toHaveCount(0);
 });
 
+test("a level on the dashboard opens to show its lines", async ({ page }) => {
+  await importPgn(page);
+  await page.goto("./#dashboard");
+  const level = page.getByRole("button", { name: /^Stranger/ });
+  await expect(page.getByRole("button", { name: /^Family/ })).toBeDisabled();
+  await level.click();
+  const lines = page.locator(".level-lines li");
+  await expect(lines).toHaveCount(3);
+  await lines.first().getByRole("button").click();
+  await expect(page.getByRole("button", { name: "Archive this line" })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(lines).toHaveCount(3); // still open
+  await level.click();
+  await expect(lines).toHaveCount(0);
+  await level.click();
+  await page.getByRole("button", { name: "Practice lines (3)" }).click();
+  await expect(page).toHaveURL(/#drill/);
+});
+
 test("every screen opens, at the narrowest width, without errors", async ({ page }) => {
   await importPgn(page);
   await page.setViewportSize({ width: 340, height: 640 });
   const screens = [
-    "dashboard", "practice", "read", "explorer", "realgames", "realgames/add", "realgames/fix",
+    "dashboard", "dashboard/level/0", "dashboard/level/99", "practice", "read", "explorer", "realgames", "realgames/add", "realgames/fix",
     "games", "games/guess", "repertoire", "repertoire/create", "repertoire/manage",
     "repertoire/review", "repertoire/review/bad/unknown", "repertoire/review/repeated",
     ...["appearance", "practice", "method", "data", "sync", "about"].map((s) => `settings/${s}`),

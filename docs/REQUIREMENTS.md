@@ -141,6 +141,9 @@ the browser; no apps in the stores. Costs must grow in steps with use, starting 
 - E6. If Lichess hasn't analysed a position, Stockfish works it out on the device, also
   without a connection. It can be turned off, and nothing is downloaded until it's needed.
 
+- E7. On the dashboard, each level opens to show its lines by repertoire and chapter, to read
+  one or practise them all (owner decision). Paused lines are listed but not practised.
+
 ### Reading and Explorer
 
 - X0. A repertoire with several chapters opens on all of them, in Practice and in Read: with

@@ -42,7 +42,7 @@ export default function ReadView(props: Props) {
         {...props}
         line={line}
         onBack={() =>
-          cameFrom("realgames") ? leave() : up("read", study.id, line.chapterIdx)
+          cameFrom("realgames") || cameFrom("dashboard") ? leave() : up("read", study.id, line.chapterIdx)
         }
       />
     );
